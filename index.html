@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un coach de foot, encourageant et adulte, jamais enfantin
+   IDEA: le terrain, le maillot et le tableau d'affichage : chaque exercice est un match de 10 tirs, chaque bonne réponse un but
+   PICTURE: la pelouse rayée avec le maillot du joueur et le but ; un ballon qui file dans le filet à chaque bonne réponse
+   COLOUR and TYPE: vert pelouse, une couleur forte par matière (bleu lire, rouge parler, orange argent, violet heure), jaune trophée ; Lexend
+   LAYOUT: une colonne de 720px max, gros boutons de 64px, tout se lit et s'écoute */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1712);--ink:light-dark(#10201a,#eaf5ee);--soft:light-dark(#f1f6f3,#16261d);--line:light-dark(#d3e3d9,#2a4034);--g1:#1f8a4c;--g2:#1a7a43;--yellow:#ffd23f;--red:#e63946;--blue:#2563eb;--ok:#1f8a4c;--mc:#1f8a4c;--mct:#fff;--mb:light-dark(#e7f4ec,#173022)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.top{background:repeating-linear-gradient(90deg,var(--g1) 0 56px,var(--g2) 56px 112px);color:#fff;padding:14px max(5vw,16px) 16px}
+.top .row{max-width:720px;margin:auto;display:flex;align-items:center;gap:12px}
+.top h1{font-size:clamp(21px,5vw,30px);line-height:1.05;margin:0;flex:1;font-weight:800}
+.back{width:48px;height:48px;border-radius:14px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}
+.pts{display:flex;align-items:center;gap:6px;background:var(--yellow);color:#1a1405;font-weight:800;border-radius:999px;padding:6px 14px;white-space:nowrap}
+main{max-width:720px;margin:auto;padding:16px max(4vw,14px) 48px}
+.hero{background:repeating-linear-gradient(90deg,var(--g1) 0 60px,var(--g2) 60px 120px);border-radius:24px;color:#fff;padding:16px;position:relative;overflow:hidden}
+.hero .lines{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
+.hero .in{position:relative;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.hero .score{font-size:clamp(40px,11vw,60px);font-weight:800;line-height:1}
+.hero .hi{font-size:20px;font-weight:800}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chips span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.day{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:18px;padding:12px 14px;margin-top:12px;font-weight:600}
+.day .balls{display:flex;gap:6px;margin-left:auto}.day .balls i{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center}.day .balls i.on{background:var(--yellow)}
+.cards{display:grid;gap:12px;margin-top:14px}
+.card{display:flex;align-items:center;gap:14px;text-align:left;background:var(--soft);border-radius:20px;padding:12px;min-height:84px;width:100%;border-left:8px solid var(--c,#1f8a4c)}
+.card .ic{flex:none;width:62px;height:62px;border-radius:16px;display:grid;place-items:center;font-size:34px}
+.card b{display:block;font-size:20px;font-weight:800}
+.card span{font-size:15px;opacity:.82}
+.bar{height:9px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,#1f8a4c)}
+.wide{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:18px;font-weight:800;font-size:18px;margin-top:12px}
+.y{background:var(--yellow);color:#1a1405}.mbtn{background:var(--mc);color:var(--mct)}.sbtn{background:var(--soft)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:15px;opacity:.75;margin:14px 2px 0}
+.board{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#10201a;color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-weight:600;border-bottom:5px solid var(--mc)}
+.board b{color:var(--yellow);font-size:22px}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;background:#ffffff33}.dots i.g{background:var(--yellow)}.dots i.m{background:var(--red)}
+.stage{background:var(--mb);border:3px solid var(--mc);border-radius:24px;padding:18px 14px;text-align:center;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden}
+.pic{width:118px;height:118px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:72px;box-shadow:0 6px 0 color-mix(in srgb,var(--mc) 35%,transparent)}
+.big{font-size:clamp(56px,16vw,96px);font-weight:800;line-height:1}
+.mid{font-size:clamp(23px,6vw,32px);font-weight:800;line-height:1.2}
+.chip{background:var(--mc);color:var(--mct);font-weight:800;border-radius:999px;padding:6px 18px;font-size:22px}
+.listen{display:inline-flex;align-items:center;gap:10px;background:var(--mc);color:var(--mct);border-radius:999px;padding:12px 22px;font-weight:600;min-height:52px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.opts.one{grid-template-columns:1fr}
+.opt{position:relative;background:var(--bg);border:3px solid var(--line);border-radius:20px;min-height:78px;padding:14px 54px 14px 14px;font-size:25px;font-weight:800;text-align:center}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.opt.no{opacity:.35;animation:shake .35s}
+.spk{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.s1{color:var(--blue)}.s2{color:var(--red)}
+.clock{font-variant-numeric:tabular-nums;background:#10201a;color:var(--yellow);border-radius:12px;padding:2px 12px}
+.msg{min-height:34px;text-align:center;font-weight:800;font-size:22px;margin-top:12px}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--red)}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{min-width:84px;min-height:64px;border:3px dashed var(--mc);border-radius:16px;display:grid;place-items:center;font-size:30px;font-weight:800;background:var(--bg)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.tile{min-width:84px;min-height:64px;border-radius:16px;background:var(--bg);border:3px solid var(--line);font-size:30px;font-weight:800;padding:0 14px}
+.tile.used{visibility:hidden}.tile.no{animation:shake .35s;border-color:var(--red)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:64px;align-items:center}
+.coins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.coins button{padding:4px;border-radius:14px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.act{min-height:56px;border-radius:16px;background:var(--soft);font-weight:600}
+.act.main{background:var(--yellow);color:#1a1405;font-weight:800}
+.row2{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:20px;align-items:center}
+.goal{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--g1) 88%,transparent);z-index:3;pointer-events:none}
+.goal .ball2{position:absolute;left:50%;top:50%;margin:-22px 0 0 -22px;animation:shoot .9s cubic-bezier(.2,.8,.3,1) forwards}
+.goal .txt{position:absolute;bottom:14%;font-size:44px;font-weight:800;color:#fff;animation:pop .5s .5s both}
+@keyframes shoot{from{transform:translate(-60px,120px) scale(1.6) rotate(0)}to{transform:translate(0,-18px) scale(.7) rotate(540deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .5s both}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:8;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.form{display:grid;gap:14px}
+.form label{font-weight:800}
+.form input[type=text]{width:100%;min-height:56px;border-radius:16px;border:3px solid var(--line);background:var(--bg);padding:0 16px;font-size:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:52px;height:52px;border-radius:50%;border:4px solid transparent}.sw button.on{border-color:var(--ink)}
+.nums{display:flex;gap:8px;flex-wrap:wrap}.nums button{min-width:56px;height:52px;border-radius:14px;background:var(--soft);font-weight:800;font-size:20px}.nums button.on{background:var(--yellow);color:#1a1405}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
+.pct{display:inline-block;width:70px;height:8px;background:var(--line);border-radius:6px;vertical-align:middle;margin-right:6px;overflow:hidden}.pct i{display:block;height:100%;background:var(--ok)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:600}
+.tog button{min-width:96px;min-height:46px;border-radius:12px;background:var(--bg);font-weight:800}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:10;padding:16px}.dlg>div{background:var(--bg);border-radius:20px;padding:18px;max-width:420px;width:100%}
+.help{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;background:var(--bg);border:3px solid var(--red);border-radius:20px;padding:16px 18px;box-shadow:0 10px 30px #0004;font-size:16px;z-index:9}
+.help ol{padding-left:20px;margin:8px 0 12px}.help .act{width:100%}
+@media (max-width:420px){.hero .in{grid-template-columns:1fr;justify-items:start}}
+@media (prefers-reduced-motion:reduce){.opt.no,.pop,.goal .ball2,.goal .txt,.tile.no{animation:none}.conf{display:none}}
+.pts{gap:10px}.pts span{display:flex;align-items:center;gap:4px}
+.play{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;border-radius:22px;background:var(--yellow);color:#1a1405;font-weight:800;font-size:22px;margin-top:14px;box-shadow:0 6px 0 #c99b00}
+.play:active{transform:translateY(3px);box-shadow:0 3px 0 #c99b00}
+.sec{font-size:19px;font-weight:800;margin:22px 2px 0}
+.mapwrap{position:relative;margin-top:6px}
+.mapwrap>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mrow{position:relative;height:96px}
+.node{position:absolute;top:14px;width:68px;height:68px;margin-left:-34px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:var(--wc);box-shadow:0 6px 0 #0003,inset 0 -6px 0 #0002;border:4px solid #fff}
+.node.lock{background:#9aa6a0;color:#e9eeeb}
+.node.cur{animation:pulse 1.4s ease-in-out infinite}
+.node.boss{width:80px;height:80px;margin-left:-40px;top:8px}
+.nst{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:flex;gap:1px}
+.avatar{position:absolute;top:8px;margin-left:44px}
+.banner{position:relative;height:86px;display:flex;align-items:center;justify-content:center}
+.banner div{background:var(--wc);color:#fff;border-radius:18px;padding:10px 18px;font-weight:800;font-size:18px;text-align:center;box-shadow:0 4px 0 #0003;max-width:92%}
+.banner small{display:block;font-weight:600;font-size:14px;opacity:.9}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.lifebar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:18px;padding:10px 14px;font-weight:600;position:sticky;top:6px;z-index:2}
+.hearts{display:flex;gap:3px}
+.joker{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:3px solid var(--mc);border-radius:999px;padding:8px 16px;font-weight:800;min-height:48px}
+.joker[disabled]{opacity:.4}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.starsbig{display:flex;gap:6px;justify-content:center}
+.starsbig svg:nth-child(2){transform:translateY(-12px)}
+.dlg .mid{margin:6px 0}.dlg p{margin:8px 0}
+@media (prefers-reduced-motion:reduce){.node.cur{animation:none}}
+.coach{background:var(--soft);border-radius:18px;padding:14px;margin-top:12px;border-left:8px solid var(--yellow)}.coach p{margin:6px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <button class="back" id="back" aria-label="Retour" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">Mon entraînement</h1>
+  <span class="pts" id="pts"></span>
+</div></header>
+<main id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+const BALL='<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="#111"/><path d="M12 7V2.5M16 10l4-1.5M14.5 14.5l2.5 4M9.5 14.5L7 18.5M8 10L4 8.5" stroke="#111" stroke-width="1.3"/></svg>';
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const HEART=(on,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="${on?'#e63946':'#c7cfca'}" stroke="#0002"/></svg>`;
+const STAR=(on,s)=>`<svg width="${s||18}" height="${s||18}" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#ffd23f':'#d6ddd8'}" stroke="${on?'#b8860b':'#0002'}" stroke-width="1"/></svg>`;
+const JOKER='<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#7c3aed"/><text x="12" y="16" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="800" font-size="9" fill="#fff">50</text></svg>';
+const LOCK='<svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="#e9eeeb"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#e9eeeb" stroke-width="2.5"/></svg>';
+const CUP=(c,s)=>`<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 01-12 0z" fill="${c}"/><path d="M6 5H3v2a4 4 0 004 4M18 5h3v2a4 4 0 01-4 4" fill="none" stroke="${c}" stroke-width="2"/><rect x="10" y="13" width="4" height="4" fill="${c}"/><rect x="7" y="17" width="10" height="3" rx="1" fill="${c}"/></svg>`;
+const shirt=(col,num,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 10l-22 14 9 18 9-5v53h48V37l9 5 9-18-22-14c-4 7-11 11-20 11s-16-4-20-11z" fill="${col}" stroke="#0004" stroke-width="2"/><path d="M38 10c3 6 7 8 12 8s9-2 12-8" fill="none" stroke="#fff" stroke-width="3"/><text x="50" y="72" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="800" font-size="30" fill="#fff" stroke="#0005" stroke-width="1">${num}</text></svg>`;
+
+/* ---------- réglages et progrès (gardés sur cet appareil) ---------- */
+const MAXL=5,REGEN=20*60*1000;
+let P={lire:0,parler:0,monnaie:0,heure:0,or:0,argent:0,bronze:0,name:'',col:'#2563eb',num:10,sfx:true,slow:false,days:[],td:'',tn:0,st:{},lives:MAXL,lifeT:0,jok:3,lv:{},top:0,gift:'',err:{},lab:{},hist:{}};
+try{const s=localStorage.getItem('entrainement-v2')||localStorage.getItem('entrainement-v1');if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}
+const goals=()=>P.lire+P.parler+P.monnaie+P.heure;
+const starsTotal=()=>Object.values(P.lv).reduce((a,b)=>a+b,0);
+function save(){try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}showPts()}
+function regen(){if(P.lives>=MAXL){P.lives=MAXL;P.lifeT=0;return}if(!P.lifeT)P.lifeT=Date.now();const k=Math.floor((Date.now()-P.lifeT)/REGEN);if(k>0){P.lives=Math.min(MAXL,P.lives+k);P.lifeT=P.lives>=MAXL?0:P.lifeT+k*REGEN}}
+function loseLife(){regen();if(P.lives>=MAXL)P.lifeT=Date.now();P.lives=Math.max(0,P.lives-1)}
+const nextLife=()=>{if(P.lives>=MAXL)return'';const ms=Math.max(0,REGEN-(Date.now()-P.lifeT)),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return m+':'+String(s).padStart(2,'0')};
+function showPts(){regen();$('#pts').innerHTML=`<span>${HEART(1,18)} ${P.lives}</span><span>${STAR(1,18)} ${starsTotal()}</span>`}
+setInterval(()=>{const before=P.lives;regen();if(P.lives!==before)save();const t=document.getElementById('ltime');if(t)t.textContent=P.lives>=MAXL?'Vies pleines':'Prochaine vie : '+nextLife()},1000);
+showPts();
+const lvl=m=>1+Math.floor(P[m]/15);
+const nm=()=>P.name?' '+P.name:'';
+function streak(){const set=new Set(P.days);let n=0,d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+const todayN=()=>P.td===today()?P.tn:0;
+function countMatch(){const d=today();if(P.td!==d){P.td=d;P.tn=0}P.tn++;if(!P.days.includes(d))P.days.push(d);P.days=P.days.slice(-60)}
+
+/* ---------- voix et effets sonores ---------- */
+let started=false,warned=false,AC=null;
+function soundHelp(){if(warned)return;warned=true;const d=document.createElement('div');d.className='help';d.innerHTML='<b>Pas de son ?</b><ol><li>Monte le volume et enlève le mode silencieux (iPhone : petit bouton sur le côté).</li><li>Ouvre le lien dans <b>Safari</b> ou <b>Chrome</b> plutôt que dans une autre appli.</li><li>Android : Paramètres &gt; Synthèse vocale, choisis Google et la langue française.</li></ol><button class="act" id="hx">Fermer</button>';document.body.appendChild(d);d.querySelector('#hx').onclick=()=>d.remove()}
+function say(t){try{const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){soundHelp();return}
+  if(s.speaking||s.pending)s.cancel();try{s.resume()}catch(e){}
+  const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=P.slow?.7:.88;
+  const v=s.getVoices().find(v=>(v.lang||'').toLowerCase().startsWith('fr'));if(v)u.voice=v;
+  u.onstart=()=>{started=true};s.speak(u);
+  if(!started)setTimeout(()=>{if(!started)soundHelp()},2500)}catch(e){soundHelp()}}
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,g){const a=ac();if(!a)return;const o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0,a.currentTime+t0);v.gain.linearRampToValueAtTime(g||.12,a.currentTime+t0+.02);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(v).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+function cheer(){const a=ac();if(!a)return;const n=a.sampleRate*1.2,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1100;f.Q.value=.6;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.09,a.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2);s.connect(f).connect(g).connect(a.destination);s.start()}
+const SFX={
+ goal(){if(!P.sfx)return;tone(2600,0,.12,'square',.05);tone(2600,.16,.25,'square',.05);cheer()},
+ miss(){if(!P.sfx)return;tone(220,0,.18,'triangle',.15);tone(160,.12,.25,'triangle',.15)},
+ win(){if(!P.sfx)return;[523,659,784,1046].forEach((f,i)=>tone(f,i*.13,.3,'triangle',.12));cheer()},
+ lose(){if(!P.sfx)return;[392,330,262].forEach((f,i)=>tone(f,i*.18,.3,'triangle',.12))},
+ tap(){if(!P.sfx)return;tone(880,0,.06,'sine',.06)}};
+
+/* ---------- données : foot et nourriture ---------- */
+const SONS=[['a','a, comme dans ballon'],['e','e, comme dans le'],['i','i, comme dans frite'],['o','o, comme dans pomme'],['u','u, comme dans but'],['é','é, comme dans équipe'],['m','mmm, comme dans match'],['l','lll, comme dans lait'],['s','sss, comme dans salade'],['f','fff, comme dans frite'],['r','rrr, comme dans riz'],['p','p, comme dans pizza'],['t','t, comme dans tomate'],['b','b, comme dans but'],['ch','ch, comme dans chocolat'],['ou','ou, comme dans poulet'],['on','on, comme dans ballon'],['an','an, comme dans banane'],['oi','oi, comme dans poire'],['ai','ai, comme dans maillot']];
+const CONS=['m','l','s','f','r','p','t','b','n','v','d','ch'],VOY1=['a','i','o','u','é'],VOY2=['a','i','o','u','é','ou','on','an','oi'];
+const MOTS=[['bal-lon','⚽'],['but','🥅'],['mail-lot','👕'],['stade','🏟️'],['coupe','🏆'],['sif-flet','📯'],['é-qui-pe','👥'],['cram-pons','👟'],['ar-bi-tre','🟨'],['gar-dien','🧤'],['fri-tes','🍟'],['piz-za','🍕'],['pom-me','🍎'],['ba-na-ne','🍌'],['pou-let','🍗'],['gâ-teau','🍰'],['pain','🥖'],['riz','🍚'],['pâ-tes','🍝'],['sa-la-de','🥗'],['gla-ce','🍦'],['ca-rot-te','🥕'],['fro-ma-ge','🧀'],['lait','🥛'],['to-ma-te','🍅'],['cho-co-lat','🍫'],['bur-ger','🍔'],['so-da','🥤'],['ki-wi','🥝'],['ci-tron','🍋']];
+const PHRASES=[['Je mange une pomme.','🍎'],['Il tape dans le ballon.','⚽'],['Le gardien arrête le ballon.','🧤'],['Je bois de l\'eau.','💧'],['Je mange des frites.','🍟'],['Il marque un but.','🥅'],['Elle mange une pizza.','🍕'],['Je cours vite.','🏃'],['Le match commence.','🏟️'],['Je mange un gâteau.','🍰'],['L\'arbitre siffle.','📯'],['Nous gagnons la coupe.','🏆'],['Je mets mon maillot.','👕'],['Il boit du lait.','🥛'],['Je mange du poulet.','🍗'],['Il fait du vélo.','🚴'],['Je nage à la piscine.','🏊']];
+const VERBES=[
+ {inf:'jouer',c:'au foot',pr:['je joue','tu joues','il joue'],pp:'joué',aux:'a'},
+ {inf:'manger',c:'une pizza',pr:['je mange','tu manges','il mange'],pp:'mangé',aux:'a'},
+ {inf:'boire',c:'de l\'eau',pr:['je bois','tu bois','il boit'],pp:'bu',aux:'a'},
+ {inf:'courir',c:'vite',pr:['je cours','tu cours','il court'],pp:'couru',aux:'a'},
+ {inf:'marquer',c:'un but',pr:['je marque','tu marques','il marque'],pp:'marqué',aux:'a'},
+ {inf:'gagner',c:'le match',pr:['je gagne','tu gagnes','il gagne'],pp:'gagné',aux:'a'},
+ {inf:'regarder',c:'le match',pr:['je regarde','tu regardes','il regarde'],pp:'regardé',aux:'a'},
+ {inf:'prendre',c:'le ballon',pr:['je prends','tu prends','il prend'],pp:'pris',aux:'a'},
+ {inf:'faire',c:'du sport',pr:['je fais','tu fais','il fait'],pp:'fait',aux:'a'},
+ {inf:'aller',c:'au stade',pr:['je vais','tu vas','il va'],pp:'allé',aux:'e'},
+ {inf:'venir',c:'au match',pr:['je viens','tu viens','il vient'],pp:'venu',aux:'e'}];
+const AUX={a:["j'ai",'tu as','il a'],e:['je suis','tu es','il est']},FUT=['je vais','tu vas','il va'];
+const QUAND=['Hier',"Aujourd'hui",'Demain'];
+const ARGENT=[1,2,5,10,20,50,100,200,500,1000,2000,5000];
+const SNACK=[['des frites',3,'🍟'],['une boisson',2,'🥤'],['un sandwich',5,'🥪'],['une pizza',8,'🍕'],['une glace',2,'🍦'],['un burger',6,'🍔'],['une salade',4,'🥗'],['un dessert',3,'🍰'],['de l\'eau',1,'💧']];
+const SHOP=[['un ballon',12,'⚽'],['un maillot',25,'👕'],['des crampons',35,'👟'],['des gants',15,'🧤'],['un sifflet',4,'📯'],['une gourde',6,'🧴'],['une place au stade',18,'🎟️']];
+
+/* ---------- argent dessiné ---------- */
+const euros=c=>c>=100?(c%100?Math.floor(c/100)+','+String(c%100).padStart(2,'0')+' €':c/100+' €'):c?c+' c':'0 €';
+const dire=c=>{const e=Math.floor(c/100),s=c%100;let t='';if(e)t=e+(e>1?' euros':' euro');if(s)t+=(e?' ':'')+s+(e?'':' centimes');return t||'0 euro'};
+function piece(c,size){
+  size=size||1;
+  if(c>=500){const col={500:'#8e98a3',1000:'#d9534f',2000:'#3b6fd8',5000:'#f08a24'}[c];const w=118*size,h=64*size;
+    return `<svg width="${w}" height="${h}" viewBox="0 0 118 64" aria-label="${dire(c)}"><rect x="1" y="1" width="116" height="62" rx="8" fill="${col}" stroke="#0003"/><rect x="8" y="8" width="102" height="48" rx="5" fill="none" stroke="#fff8" stroke-width="2"/><text x="59" y="44" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="800" font-size="30" fill="#fff">${c/100} €</text></svg>`}
+  const r={1:15,2:17,5:19,10:18,20:20,50:22,100:22,200:24}[c],d=(r*2+4)*size;
+  const cu='#b8733a',au='#d4a62a',ag='#c9ced6';
+  let ring,core;if(c<10){ring=core=cu}else if(c<100){ring=core=au}else if(c===100){ring=au;core=ag}else{ring=ag;core=au}
+  const lab=c>=100?c/100+'€':c+'c';
+  return `<svg width="${d}" height="${d}" viewBox="0 0 ${r*2+4} ${r*2+4}" aria-label="${dire(c)}"><circle cx="${r+2}" cy="${r+2}" r="${r}" fill="${ring}" stroke="#0004"/><circle cx="${r+2}" cy="${r+2}" r="${c>=100?r*.66:r*.82}" fill="${core}"/><text x="${r+2}" y="${r+2+r*.3}" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="800" font-size="${r*.8}" fill="#2a1d05">${lab}</text></svg>`}
+
+/* ---------- générateurs de questions ---------- */
+const sylHtml=w=>w.split('-').map((s,i)=>`<span class="s${i%2+1}">${esc(s)}</span>`).join('');
+const wordsHtml=t=>t.split(' ').map((w,i)=>`<span class="s${i%2+1}">${esc(w)}</span>`).join(' ');
+const pick3=(good,pool,key)=>shuffle([good,...shuffle(pool.filter(x=>key(x)!==key(good))).slice(0,2)]);
+const uniq3=(good,make)=>{const s=new Set([good]);let n=0;while(s.size<3&&n<60){const v=make();if(v>0)s.add(v);n++}return shuffle([...s])};
+const hh=(h,m)=>h+' heures'+(m?' '+m:'');
+const pic=e=>`<div class="pic" aria-hidden="true">${e}</div>`;
+const GEN={
+ son(){const t=wpick(SONS,x=>'son:'+x[0]);return{item:['son:'+t[0],'le son « '+t[0]+' »'],speak:t[1],prompt:'<div class="mid">Quel son tu entends ?</div>',opts:pick3(t,SONS,x=>x[0]).map(x=>({html:`<span style="font-size:46px">${esc(x[0])}</span>`,say:x[1],ok:x===t}))}},
+ syl(L){const V=L>1?VOY2:VOY1,pool=CONS.flatMap(c=>V.map(v=>[c,v])),cv=wpick(pool,x=>'syl:'+x[0]+x[1]),c=cv[0],v=cv[1],t=c+v,d=new Set([t]);while(d.size<3)d.add(Math.random()<.5?c+rnd(V):rnd(CONS)+v);return{item:['syl:'+t,'la syllabe « '+t+' »'],speak:t,prompt:'<div class="mid">Quelle syllabe ?</div>',opts:shuffle([...d]).map(x=>({html:`<span style="font-size:40px">${esc(x)}</span>`,say:x,ok:x===t}))}},
+ mot(){const t=wpick(MOTS,x=>'mot:'+x[0]),w=t[0].replace(/-/g,'');return{item:['mot:'+t[0],w],speak:w,win:w+'.',prompt:`${pic(t[1])}<div class="mid">Trouve le mot</div>`,opts:pick3(t,MOTS,x=>x[0]).map(x=>({html:sylHtml(x[0]),say:x[0].replace(/-/g,''),ok:x===t}))}},
+ ecrire(){const pool=MOTS.filter(x=>x[0].includes('-')),t=wpick(pool,x=>'ecr:'+x[0]),parts=t[0].split('-'),w=parts.join('');
+   const extra=rnd(MOTS.flatMap(x=>x[0].split('-')).filter(s=>!parts.includes(s)));
+   return{item:['ecr:'+t[0],'écrire « '+w+' »'],type:'build',speak:w,win:w+'.',parts,tiles:shuffle(parts.concat(extra)),prompt:`${pic(t[1])}<div class="mid">Construis le mot</div>`}},
+ phrase(){const t=wpick(PHRASES,x=>'phr:'+x[0]);return{item:['phr:'+t[0],'la phrase « '+t[0]+' »'],speak:t[0],one:1,prompt:`${pic(t[1])}<div class="mid">Quelle phrase va avec l'image ?</div>`,opts:pick3(t,PHRASES,x=>x[0]).map(x=>({html:`<span style="font-size:22px">${wordsHtml(x[0])}</span>`,say:x[0],ok:x===t}))}},
+ conj(){const vq=wpick(VERBES.flatMap(v=>[0,1,2].map(q=>[v,q])),x=>'conj:'+x[0].inf+':'+x[1]),v=vq[0],q=vq[1],p=ri(0,2),c=' '+v.c;
+   const f=[AUX[v.aux][p]+' '+v.pp+c,v.pr[p]+c,FUT[p]+' '+v.inf+c],good=f[q],suj=['je','tu','il'][p];
+   return{item:['conj:'+v.inf+':'+q,QUAND[q].toLowerCase()+' + '+v.inf],speak:QUAND[q]+'. '+suj+'. '+v.inf+' '+v.c+'.',win:QUAND[q]+', '+good+'.',one:1,prompt:`<span class="chip">${QUAND[q]}</span><div class="mid">${esc(suj)} … <span class="s1">${esc(v.inf)}</span> ${esc(v.c)}</div>`,opts:shuffle(f.map(x=>({html:`<span style="font-size:22px">${esc(x)}</span>`,say:x,ok:x===good})))}},
+ piece(){const t=wpick(ARGENT,x=>'pc:'+x);return{item:['pc:'+t,'la pièce ou le billet de '+euros(t)],speak:"C'est combien ?",win:dire(t)+'.',prompt:`<div>${piece(t,1.9)}</div><div class="mid">C'est combien ?</div>`,opts:pick3(t,ARGENT,x=>x).map(x=>({html:euros(x),say:dire(x),ok:x===t}))}},
+ commande(L){const n=L>2?3:2,items=shuffle(SNACK).slice(0,n),tot=items.reduce((a,b)=>a+b[1],0);
+   const o=uniq3(tot,()=>tot+rnd([-3,-2,-1,1,2,3]));
+   return{speak:'Au snack, tu prends '+items.map(x=>x[0]+' à '+x[1]+(x[1]>1?' euros':' euro')).join(', et ')+'. Ça fait combien ?',win:'Ça fait '+tot+' euros.',
+   prompt:`<div class="row2">${items.map(x=>`<span><span style="font-size:48px">${x[2]}</span><br><b>${x[1]} €</b></span>`).join('<span class="mid">+</span>')}</div><div class="mid">Ça fait combien ?</div>`,
+   opts:o.map(x=>({html:x+' €',say:x+' euros',ok:x===tot}))}},
+ assez(){const pool=SNACK.map(x=>[x[0],x[1]*100,x[2]]).concat(SHOP.map(x=>[x[0],x[1]*100,x[2]])),a=rnd(pool),have=rnd([500,1000,2000,5000]),yes=have>=a[1];
+   return{speak:`Tu as ${dire(have)}. ${a[0]} coûte ${dire(a[1])}. Tu as assez ?`,prompt:`${pic(a[2])}<div class="row2"><span>Tu as <b>${euros(have)}</b></span><span>Prix : <b>${euros(a[1])}</b></span></div><div class="mid">Tu as assez ?</div>`,opts:[{html:'Oui',say:'Oui',ok:yes},{html:'Non',say:'Non',ok:!yes}]}},
+ heure(L){const M=L>2?[0,15,30,45]:L>1?[0,30]:[0],h=ri(8,21),m=wpick(M,x=>'h:'+x),key=h*60+m;
+   const o=uniq3(key,()=>{const r=Math.random();return r<.4?ri(8,21)*60+m:r<.8?h*60+rnd([0,15,30,45]):key+rnd([-60,60])});
+   const lab=k=>String(Math.floor(k/60)).padStart(2,'0')+':'+String(k%60).padStart(2,'0');
+   return{item:['h:'+m,m?'les heures et '+m:'les heures pile'],speak:'Le match est à '+hh(h,m)+'.',win:'Le match est à '+hh(h,m)+'.',prompt:`${pic('🏟️')}<div class="mid">À quelle heure est le match ?</div>`,opts:o.map(k=>({html:`<span class="clock">${lab(k)}</span>`,say:hh(Math.floor(k/60),k%60),ok:k===key}))}}
+};
+for(const k of Object.keys(GEN)){const f=GEN[k];GEN[k]=L=>{const q=f(L);q.__k=k;return q}}
+const MODOF={son:'lire',syl:'lire',mot:'lire',ecrire:'lire',phrase:'lire',conj:'parler',piece:'monnaie',commande:'monnaie',assez:'monnaie',heure:'heure'};
+/* ---------- coach intelligent : il retient les erreurs et les fait revoir plus souvent ---------- */
+let REV=false;
+function wpick(pool,key){const w=pool.map(x=>1+(P.err[key(x)]||0)*(REV?30:3));let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i]}return pool[pool.length-1]}
+const rate=g=>{const h=P.hist[g]||[];return h.length?h.filter(Boolean).length/h.length:null};
+const errOf=g=>Object.keys(P.err).filter(k=>k.startsWith((GKEY[g]||g)+':')).reduce((a,k)=>a+P.err[k],0);
+function gpick(keys){if(keys.length===1)return keys[0];return (()=>{const w=keys.map(g=>{const r=rate(g);return 1+(r===null?.5:(1-r)*3)+(REV?errOf(g):0)});let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<keys.length;i++){t-=w[i];if(t<=0)return keys[i]}return keys[0]})()}
+const GKEY={son:'son',syl:'syl',mot:'mot',ecrire:'ecr',phrase:'phr',conj:'conj',piece:'pc',heure:'h'};
+function weakGames(){return Object.keys(MODOF).filter(g=>(P.hist[g]||[]).length>=5).map(g=>[g,rate(g)]).sort((a,b)=>a[1]-b[1])}
+function revKeys(){return Object.keys(GKEY).filter(g=>Object.keys(P.err).some(k=>k.startsWith(GKEY[g]+':')&&P.err[k]>0))}
+const errCount=()=>Object.values(P.err).filter(n=>n>0).length;
+
+/* ---------- la carte : saisons de 40 niveaux ---------- */
+const ALL=Object.keys(MODOF);
+const WORLDS=[
+ {n:'Le stade des lettres',m:'lire',c:'#2563eb',seq:[['son'],['son'],['syl'],['syl'],['mot'],['mot'],['ecrire'],['phrase'],['mot','ecrire'],['son','syl','mot','ecrire','phrase']]},
+ {n:'Le snack du stade',m:'monnaie',c:'#f59e0b',seq:[['piece'],['piece'],['assez'],['commande'],['piece','assez'],['commande'],['assez','commande'],['piece','commande'],['commande'],['piece','assez','commande']]},
+ {n:'Le vestiaire',m:'parler',c:'#e63946',seq:[['conj'],['conj'],['phrase'],['conj'],['conj','phrase'],['conj'],['conj','mot'],['conj'],['conj','phrase'],['conj','phrase','mot']]},
+ {n:'Jour de match',m:'heure',c:'#7c3aed',seq:[['heure'],['heure'],['heure','commande'],['heure'],['heure','assez'],['heure'],['heure','conj'],['heure','mot'],['heure','piece'],ALL]}];
+function lvDef(i){const s=Math.floor(i/40),j=i%40,w=Math.floor(j/10),k=j%10,W=WORLDS[w];return{i,s,w,k,boss:k===9,games:W.seq[k],mod:W.m,c:W.c,L:1+s+(k>=5?1:0),need:k===9?8:Math.min(8,6+s)}}
+
+/* ---------- animations ---------- */
+function goalAnim(){const st=$('.stage');if(!st)return;const d=document.createElement('div');d.className='goal';d.innerHTML=`<svg width="200" height="120" viewBox="0 0 200 120" aria-hidden="true"><rect x="10" y="10" width="180" height="100" fill="none" stroke="#fff" stroke-width="6"/><path d="M10 10l20 20h140l20-20M30 30v80M170 30v80" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><g opacity=".35" stroke="#fff">${Array.from({length:9},(_,i)=>`<line x1="${30+i*17.5}" y1="30" x2="${30+i*17.5}" y2="110"/>`).join('')}${Array.from({length:5},(_,i)=>`<line x1="30" y1="${30+i*20}" x2="170" y2="${30+i*20}"/>`).join('')}</g></svg><div class="ball2">${BALL.replace('width="22" height="22"','width="44" height="44"')}</div><div class="txt">BUT !</div>`;st.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function confetti(){const c=['#ffd23f','#e63946','#2563eb','#1f8a4c','#ffffff',P.col];for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=rnd(c);e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3800)}}
+function dialog(html){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div>${html}</div>`;document.body.appendChild(d);return d}
+
+/* ---------- match de 10 tirs (niveau ou entraînement libre) ---------- */
+let M=null;
+function startMatch(mod,keys,title,level,rev){REV=!!rev;M={mod,keys,title,level,rev:!!rev,n:0,res:[],missed:[]};setMod(level?WORLDS[level.w].m:mod);next()}
+function next(){if(M.n>=10)return M.level?endLevel():endMatch();M.first=true;M.done=false;const g=gpick(M.keys),r=rate(g),easy=r!==null&&r<.5&&(P.hist[g]||[]).length>=6?1:0;M.q=GEN[g](M.level?M.level.L:Math.max(1,lvl(MODOF[g])-easy));render();say(M.q.speak)}
+function scored(){M.done=true;const mk=MODOF[M.q.__k];
+  const st=P.st[M.q.__k]||(P.st[M.q.__k]={ok:0,tot:0});st.tot++;if(M.first){st.ok++;P[mk]++}
+  const h=P.hist[M.q.__k]||(P.hist[M.q.__k]=[]);h.push(M.first?1:0);if(h.length>12)h.shift();
+  const it=M.q.item;if(it&&M.first&&P.err[it[0]]){P.err[it[0]]--;if(P.err[it[0]]<=0){delete P.err[it[0]];delete P.lab[it[0]]}}save();
+  const w=M.first?rnd(['But !','Superbe but !','Quel tir !','Bravo'+nm()+' !']):'Bien, c\'est la bonne réponse.';
+  const m=$('#msg');m.className='msg good';m.textContent=w;
+  if(M.first){SFX.goal();goalAnim()}else SFX.tap();
+  say((M.q.win||'')+' '+w);M.res[M.n]=M.first?1:0;M.n++;setTimeout(next,1900)}
+function missed(){const it=M.q.item;if(M.first&&it){P.err[it[0]]=Math.min(5,(P.err[it[0]]||0)+1);P.lab[it[0]]=it[1];if(!M.missed.includes(it[1]))M.missed.push(it[1]);save()}M.first=false;SFX.miss();const m=$('#msg');m.className='msg bad';m.textContent='Raté, essaie encore';say('Raté. Essaie encore.')}
+function board(){const g=M.res.filter(x=>x===1).length,dots=Array.from({length:10},(_,i)=>`<i class="${M.res[i]===1?'g':M.res[i]===0?'m':''}"></i>`).join('');
+  return `<div class="board"><span>${M.level?'Niv. '+(M.level.i+1):'Tir '+(M.n+1)+'/10'}</span><div class="dots">${dots}</div><span>Buts <b>${g}</b>${M.level?' / '+M.level.need:''}</span></div>`}
+function jokerBtn(){return `<button class="joker" id="jok" ${P.jok>0&&!M.done?'':'disabled'} aria-label="Joker : enlève une mauvaise réponse">${JOKER} Joker <b>${P.jok}</b></button>`}
+function useJoker(){if(P.jok<=0||M.done)return;const q=M.q;
+  if(q.type==='build'){const b=[...app.querySelectorAll('.tile')].find(t=>!t.classList.contains('used')&&q.tiles[+t.dataset.i]===q.parts[M.got.length]);if(!b)return;P.jok--;save();placeTile(b,true)}
+  else{const bad=[...app.querySelectorAll('.opt')].filter(b=>!q.opts[+b.dataset.i].ok&&!b.classList.contains('no'));if(bad.length<1||q.opts.length<3)return;P.jok--;save();rnd(bad).classList.add('no');say('Joker ! Une mauvaise réponse en moins.')}
+  $('#jok').outerHTML=jokerBtn();$('#jok').onclick=useJoker}
+function render(){
+  const q=M.q;if(q.type==='build')return renderBuild();
+  app.innerHTML=`${board()}<div class="stage">${q.prompt}<div class="btns"><button class="listen" id="rep">${SPK} Écouter</button>${q.opts.length>2?jokerBtn():''}</div></div>
+  <div class="opts${q.one?' one':''}">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}<span class="spk" role="button" aria-label="Écouter cette réponse">${SPK}</span></button>`).join('')}</div>
+  <div class="msg" id="msg"></div>`;
+  $('#rep').onclick=()=>say(q.speak);const j=$('#jok');if(j)j.onclick=useJoker;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=e=>{const o=q.opts[+b.dataset.i];
+    if(e.target.closest('.spk')){e.stopPropagation();say(o.say);return}
+    if(M.done||b.classList.contains('no'))return;
+    if(o.ok){b.classList.add('ok');scored()}else{b.classList.add('no');missed()}});
+}
+function placeTile(b,free){const q=M.q,t=q.tiles[+b.dataset.i];say(t);
+  if(t===q.parts[M.got.length]){const sl=$('#sl'+M.got.length);sl.innerHTML=`<span class="s${M.got.length%2+1}">${esc(t)}</span>`;M.got.push(t);b.classList.add('used');SFX.tap();if(M.got.length===q.parts.length)scored()}
+  else if(!free){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');missed()}}
+function renderBuild(){
+  const q=M.q;M.got=[];
+  app.innerHTML=`${board()}<div class="stage">${q.prompt}<div class="slots">${q.parts.map((_,i)=>`<div class="slot" id="sl${i}"></div>`).join('')}</div><div class="btns"><button class="listen" id="rep">${SPK} Écouter</button>${jokerBtn()}</div></div>
+  <div class="tiles">${q.tiles.map((t,i)=>`<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div><div class="msg" id="msg"></div>`;
+  $('#rep').onclick=()=>say(q.speak);$('#jok').onclick=useJoker;
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(M.done||b.classList.contains('used'))return;placeTile(b,false)});
+}
+const coachLine=()=>M.missed.length?`<p><b>Le coach :</b> on reverra ${esc(M.missed.slice(0,3).join(', '))}.</p>`:'<p><b>Le coach :</b> aucune erreur à revoir, bravo !</p>';
+const coachSay=()=>M.missed.length?' Le coach dit : on reverra '+M.missed.slice(0,3).join(', ')+'.':'';
+function endMatch(){REV=false;
+  const g=M.res.filter(x=>x===1).length,t=g===10?'or':g>=8?'argent':g>=6?'bronze':'';
+  if(t)P[t]++;countMatch();save();
+  const col={or:'#f5b800',argent:'#b8c0cc',bronze:'#c27a3a'}[t]||'#9aa5a0';
+  const txt=g===10?'Match parfait ! Trophée en or !':t==='argent'?'Très beau match ! Trophée en argent.':t==='bronze'?'Bon match ! Trophée en bronze.':'Continue à t\'entraîner, tu progresses !';
+  app.innerHTML=`<div class="stage"><div class="pop">${CUP(col,120)}</div><div class="big">${g}<span style="font-size:.4em"> / 10</span></div><div class="mid">${txt}</div>${coachLine()}</div>
+  <button class="wide y" id="again">Rejouer</button><button class="wide sbtn" id="out">Retour</button>`;
+  if(t){SFX.win();confetti()}
+  say('Fin du match. Tu as marqué '+g+' buts sur 10. '+txt+coachSay());
+  const s=M;$('#again').onclick=()=>{if(s.rev){const k=revKeys();if(!k.length)return home();setTop('Revoir mes erreurs',true,home);return startMatch(MODOF[k[0]],k,'Révision',null,true)}startMatch(s.mod,s.keys,s.title)};$('#out').onclick=home;
+}
+function endLevel(){REV=false;
+  const L=M.level,g=M.res.filter(x=>x===1).length,stars=g>=10?3:g>=9?2:g>=L.need?1:0,ok=stars>0;
+  countMatch();let bonus='';
+  if(ok){const prev=P.lv[L.i]||0;P.lv[L.i]=Math.max(prev,stars);if(stars===3&&prev<3){P.jok++;bonus='<p><b>3 étoiles : +1 joker !</b></p>'}if(L.i+1>P.top)P.top=L.i+1}else loseLife();
+  save();M.ended=true;setTop('Niveau '+(L.i+1),true,carte);
+  const st=`<div class="starsbig">${[1,2,3].map(n=>STAR(n<=stars,64)).join('')}</div>`;
+  if(ok){
+    const txt=stars===3?'Parfait'+nm()+' ! 3 étoiles !':stars===2?'Très beau match !':'Niveau réussi !';
+    app.innerHTML=`<div class="stage">${st}<div class="big">${g}<span style="font-size:.4em"> / 10</span></div><div class="mid">${txt}</div>${bonus}${coachLine()}</div>
+    <button class="play" id="nx">Niveau suivant</button><div class="duo"><button class="wide sbtn" id="re">Rejouer pour 3 étoiles</button><button class="wide sbtn" id="mp">La carte</button></div>`;
+    SFX.win();confetti();say('Niveau '+(L.i+1)+' réussi ! '+txt+(L.boss?' Tu as battu le boss !':'')+coachSay());
+    $('#nx').onclick=()=>levelIntro(L.i+1);$('#re').onclick=()=>levelIntro(L.i);$('#mp').onclick=carte;
+  }else{
+    app.innerHTML=`<div class="stage">${st}<div class="big">${g}<span style="font-size:.4em"> / 10</span></div><div class="mid">Il te manquait ${L.need-g} but${L.need-g>1?'s':''}.</div><p>${HEART(0,22)} Tu perds une vie. Il t'en reste <b>${P.lives}</b>.</p>${coachLine()}</div>
+    <button class="play" id="re">Réessayer</button><button class="wide sbtn" id="mp">La carte</button>`;
+    SFX.lose();say('Pas loin ! Il te manquait '+(L.need-g)+' buts. Tu perds une vie. Réessaie, tu vas y arriver.');
+    $('#re').onclick=()=>levelIntro(L.i);$('#mp').onclick=carte;
+  }
+}
+
+/* ---------- payer le prix exact (entraînement libre) ---------- */
+function payer(){
+  setMod('monnaie');
+  const L=lvl('monnaie'),a=rnd(SNACK.concat(SHOP.filter(x=>x[1]<=20))),price=a[1]*100+(L>1&&Math.random()<.5?50:0);
+  const bag=[],COINS=[10,20,50,100,200,500,1000,2000],total=()=>bag.reduce((x,y)=>x+y,0);
+  app.innerHTML=`<div class="stage">${pic(a[2])}<div class="mid">${esc(a[0])} : ${euros(price)}</div><button class="listen" id="rep">${SPK} Écouter</button>
+    <div class="tray" id="tray"></div><div>Tu as mis : <b id="tot">0 €</b></div></div>
+    <div class="coins">${COINS.map(c=>`<button data-c="${c}" aria-label="Ajouter ${dire(c)}">${piece(c,c>=500?.78:1.25)}</button>`).join('')}</div>
+    <div class="acts"><button class="act" id="undo">Enlever</button><button class="act" id="clr">Vider</button><button class="act main" id="ok">Payer</button></div>
+    <div class="msg" id="msg"></div>`;
+  const draw=()=>{$('#tray').innerHTML=bag.map(c=>piece(c,c>=500?.55:.9)).join('');$('#tot').textContent=euros(total())};
+  const sp=a[0]+' coûte '+dire(price)+'. Paie le prix exact.';say(sp);
+  $('#rep').onclick=()=>say(sp);
+  app.querySelectorAll('.coins button').forEach(b=>b.onclick=()=>{bag.push(+b.dataset.c);draw();SFX.tap();say(dire(total()))});
+  $('#undo').onclick=()=>{bag.pop();draw()};$('#clr').onclick=()=>{bag.length=0;draw()};
+  $('#ok').onclick=()=>{const m=$('#msg'),t=total(),s=P.st.payer||(P.st.payer={ok:0,tot:0});s.tot++;
+    if(t===price){s.ok++;m.className='msg good';m.textContent='But ! Le compte est bon.';SFX.goal();goalAnim();say(m.textContent);P.monnaie++;save();setTimeout(payer,1900)}
+    else{save();SFX.miss();m.className='msg bad';
+      if(t<price){m.textContent='Pas assez : il manque '+euros(price-t);say('Pas assez. Il manque '+dire(price-t))}
+      else{m.textContent='Trop : enlève '+euros(t-price);say('Trop. Tu as mis '+dire(t-price)+' de trop')}}};
+}
+
+/* ---------- écrans ---------- */
+const MODS={
+ lire:{t:'Lire',sub:'Sons, syllabes, mots, phrases',ic:'📖',c:'#2563eb',ct:'#fff',bg:'light-dark(#e3ecff,#14213f)',games:[['son','Les sons','Écoute et trouve la lettre'],['syl','Les syllabes','ma, li, chou…'],['mot','Les mots','Foot et nourriture'],['ecrire','Construis le mot','Mets les syllabes dans l\'ordre'],['phrase','Les phrases','La phrase qui va avec l\'image']]},
+ parler:{t:'Parler',sub:'Hier, aujourd\'hui, demain',ic:'💬',c:'#e63946',ct:'#fff',bg:'light-dark(#ffe5e7,#3a1519)',games:[['conj','Le bon temps','« Hier, j\'ai joué au foot »']]},
+ monnaie:{t:'Argent',sub:'Pièces, snack, magasin de sport',ic:'💶',c:'#f59e0b',ct:'#1a1405',bg:'light-dark(#fff3d6,#3a2a08)',games:[['piece','Pièces et billets','C\'est combien ?'],['commande','Au snack','Ça fait combien ?'],['assez','J\'ai assez ?','Oui ou non'],['payer','Payer à la caisse','Donne le prix exact']]},
+ heure:{t:'Heure',sub:'L\'heure du match',ic:'⏰',c:'#7c3aed',ct:'#fff',bg:'light-dark(#efe7ff,#26173f)',games:[['heure','L\'heure du match','Lis l\'heure']]}};
+const GNAME={};Object.values(MODS).forEach(m=>m.games.forEach(g=>GNAME[g[0]]=[g[1],m.t]));
+function setMod(k){const m=MODS[k],r=document.documentElement.style;if(!m){r.removeProperty('--mc');r.removeProperty('--mct');r.removeProperty('--mb');return}r.setProperty('--mc',m.c);r.setProperty('--mct',m.ct);r.setProperty('--mb',m.bg)}
+function setTop(t,back,to){$('#title').textContent=t;const b=$('#back');b.hidden=!back;b.onclick=to||home;try{speechSynthesis.cancel()}catch(e){}window.scrollTo(0,0)}
+const livesBar=()=>`<div class="lifebar"><div class="hearts">${Array.from({length:MAXL},(_,i)=>HEART(i<P.lives,24)).join('')}</div><span id="ltime">${P.lives>=MAXL?'Vies pleines':'Prochaine vie : '+nextLife()}</span><span>${JOKER} ${P.jok}</span></div>`;
+
+function coachCard(){
+  const weak=weakGames(),w=weak.find(x=>x[1]<.75),best=weak.length?weak[weak.length-1]:null,n=errCount();let txt,btn='';
+  if(w){txt=`On travaille <b>${esc(GNAME[w[0]][0])}</b> : ${Math.round(w[1]*10)} bonnes réponses sur 10 ces derniers temps. Un entraînement ciblé va t'aider.`;btn=`<button class="wide mbtn" id="cw" data-g="${w[0]}" style="--mc:#1f8a4c">Entraînement ciblé</button>`}
+  else if(best){txt=`Tout va bien ! Ton point fort : <b>${esc(GNAME[best[0]][0])}</b>. Continue les niveaux.`}
+  else txt='Joue quelques matchs : je vais repérer ce qui est facile ou difficile pour toi.';
+  return `<div class="coach"><b>Le conseil du coach</b><p>${txt}</p>${btn}${n?`<button class="wide y" id="rv">Revoir mes erreurs (${n})</button>`:''}</div>`}
+function home(){
+  setTop('Mon entraînement',false);setMod(null);regen();
+  if(!P.name&&!P.seen){P.seen=1;save();return profile(true)}
+  const n=todayN(),s=streak();
+  app.innerHTML=`<section class="hero"><svg class="lines" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><rect x="6" y="6" width="388" height="148" fill="none" stroke="#fff" stroke-width="2"/><line x1="200" y1="6" x2="200" y2="154" stroke="#fff" stroke-width="2"/><circle cx="200" cy="80" r="30" fill="none" stroke="#fff" stroke-width="2"/><rect x="6" y="45" width="40" height="70" fill="none" stroke="#fff" stroke-width="2"/><rect x="354" y="45" width="40" height="70" fill="none" stroke="#fff" stroke-width="2"/></svg>
+   <div class="in"><button id="me" aria-label="Changer mon maillot">${shirt(P.col,P.num,104)}</button><div><div class="hi">${P.name?'Salut '+esc(P.name)+' !':'Salut champion !'}</div><div class="score">${starsTotal()} <span style="font-size:.42em">étoiles</span></div>
+   <div class="chips"><span>${BALL} ${goals()} buts</span><span>Série : ${s} jour${s>1?'s':''}</span></div></div></div></section>
+  <button class="play" id="go">${BALL} Jouer : niveau ${P.top+1}</button>
+  ${livesBar()}
+  <div class="day"><span>Objectif du jour : 3 matchs</span><div class="balls">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">${i<n?BALL:''}</i>`).join('')}</div></div>
+  ${coachCard()}
+  <div class="sec">Entraînement libre (sans perdre de vies)</div>
+  <div class="cards">${Object.keys(MODS).map(k=>{const m=MODS[k],p=(P[k]%15)/15*100;return `<button class="card" data-k="${k}" style="--c:${m.c}"><span class="ic" style="background:${m.bg}" aria-hidden="true">${m.ic}</span><div style="flex:1"><b>${m.t}</b><span>${m.sub} · niveau ${lvl(k)}</span><div class="bar"><i style="width:${p}%"></i></div></div></button>`}).join('')}</div>
+  <div class="duo"><button class="wide sbtn" id="test">${SPK} Tester le son</button><button class="wide sbtn" id="parent">Espace parent</button></div>
+  <p class="hint">Touche ton maillot pour le changer. Une vie revient toutes les 20 minutes. L'entraînement libre ne coûte jamais de vie.</p>`;
+  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>menu(b.dataset.k));
+  $('#me').onclick=()=>profile(false);$('#go').onclick=carte;
+  $('#test').onclick=()=>{SFX.goal();say('Salut'+(nm()||' champion')+' ! Le son marche. On commence ?')};
+  $('#parent').onclick=parent;
+  const cw=$('#cw');if(cw)cw.onclick=()=>{const g=cw.dataset.g;setTop(GNAME[g][0],true,home);say('Entraînement ciblé. On y va !');startMatch(MODOF[g],[g],GNAME[g][0])};
+  const rv=$('#rv');if(rv)rv.onclick=()=>{const k=revKeys();if(!k.length)return;setTop('Revoir mes erreurs',true,home);say('On revoit tes erreurs. Tu vas voir, ça rentre !');startMatch(MODOF[k[0]],k,'Révision',null,true)};
+  if(P.gift!==today()){P.gift=today();P.jok++;save();const d=dialog(`<div class="mid">Cadeau du jour</div><p>${JOKER} <b>+1 joker</b> pour t'aider dans les niveaux. Reviens demain pour un autre cadeau !</p><button class="play" id="gk">Merci !</button>`);d.querySelector('#gk').onclick=()=>{d.remove();say('Cadeau du jour : un joker en plus ! Bon match'+nm()+' !');home()}}
+}
+function carte(){
+  setTop('La carte',true,home);setMod(null);regen();
+  const last=Math.max(P.top+4,9),items=[];let y=0;const pts=[],OFF=[50,74,84,74,50,26,16,26];
+  for(let i=0;i<=last;i++){const L=lvDef(i);
+    if(L.k===0){items.push(`<div class="banner" style="--wc:${L.c}"><div>${esc(WORLDS[L.w].n)}<small>Saison ${L.s+1} · monde ${L.w+1}</small></div></div>`);y+=86}
+    const x=OFF[i%8],st=P.lv[i]||0,lock=i>P.top,cur=i===P.top;pts.push([x,y+48]);
+    items.push(`<div class="mrow">${(i<P.top||st)?`<div class="nst" style="left:${x}%">${[1,2,3].map(n=>STAR(n<=st,18)).join('')}</div>`:''}<button class="node${lock?' lock':''}${cur?' cur':''}${L.boss?' boss':''}" data-i="${i}" style="left:${x}%;--wc:${L.c}" aria-label="Niveau ${i+1}${lock?' verrouillé':''}">${lock?LOCK:L.boss?CUP('#fff',34):i+1}</button>${cur?`<div class="avatar" style="left:${x}%">${shirt(P.col,P.num,46)}</div>`:''}</div>`);y+=96}
+  app.innerHTML=`${livesBar()}<div class="mapwrap" id="mw"><svg viewBox="0 0 100 ${y}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#1f8a4c" stroke-opacity=".35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${items.join('')}</div>
+  <p class="hint">Les niveaux avec une coupe sont des finales : il faut 8 buts. Les autres demandent 6 buts (1 étoile), 9 buts (2 étoiles) ou 10 buts (3 étoiles).</p>`;
+  app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>P.top){SFX.miss();say('Ce niveau est encore fermé. Gagne le niveau '+(P.top+1)+' d\'abord.');return}levelIntro(i)});
+  const c=app.querySelector('.node.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60);
+}
+function levelIntro(i){
+  regen();const L=lvDef(i),names=[...new Set(L.games.map(g=>GNAME[g][0]))];
+  if(P.lives<=0){const d=dialog(`<div class="mid">Plus de vies !</div><p>${HEART(0,22)} <span id="ltime">Prochaine vie : ${nextLife()}</span></p><p>En attendant, tu peux t'entraîner librement : ça ne coûte pas de vie et ça fait progresser.</p><button class="play" id="fr">Entraînement libre</button><button class="wide sbtn" id="cl">Fermer</button>`);
+    say('Plus de vies ! Une vie revient toutes les 20 minutes. En attendant, entraîne-toi librement.');d.querySelector('#fr').onclick=()=>{d.remove();home();setTimeout(()=>window.scrollTo({top:document.querySelector('.sec').offsetTop-10,behavior:'smooth'}),80)};d.querySelector('#cl').onclick=()=>d.remove();return}
+  const d=dialog(`<div class="mid">${L.boss?'Finale · ':''}Niveau ${i+1}</div><p><b>${esc(WORLDS[L.w].n)}</b> · ${esc(names.slice(0,3).join(', '))}${names.length>3?'…':''}</p><p>Objectif : marque <b>${L.need} buts</b> sur 10.</p><div class="starsbig" style="transform:scale(.7)">${[1,2,3].map(n=>STAR(n<=(P.lv[i]||0),48)).join('')}</div><p style="font-size:15px;opacity:.8">Si tu rates l'objectif, tu perds une vie (${P.lives} restantes).</p><button class="play" id="pl">Jouer</button><button class="wide sbtn" id="cl">Plus tard</button>`);
+  say((L.boss?'Finale ! ':'')+'Niveau '+(i+1)+'. Objectif : marquer '+L.need+' buts sur 10.');
+  d.querySelector('#pl').onclick=()=>{d.remove();setTop('Niveau '+(i+1),true,quitLevel);startMatch(L.mod,L.games,'Niveau '+(i+1),L)};
+  d.querySelector('#cl').onclick=()=>d.remove();
+}
+function quitLevel(){if(!M||!M.level||M.ended)return carte();const d=dialog(`<div class="mid">Quitter le niveau ?</div><p>${HEART(0,22)} Si tu quittes maintenant, tu perds une vie.</p><div class="duo"><button class="wide sbtn" id="st">Continuer</button><button class="wide y" id="qt">Quitter</button></div>`);
+  d.querySelector('#st').onclick=()=>d.remove();d.querySelector('#qt').onclick=()=>{d.remove();loseLife();M.ended=true;save();carte()}}
+function menu(k){
+  const m=MODS[k];setTop(m.t,true,home);setMod(k);
+  app.innerHTML=`<div class="cards">${m.games.map(([g,t,s])=>`<button class="card" data-g="${g}" style="--c:${m.c}"><span class="ic" style="background:${m.bg}" aria-hidden="true">${m.ic}</span><div><b>${t}</b><span>${s}</span></div></button>`).join('')}</div>
+  ${m.games.length>1?`<button class="wide mbtn" id="all">${BALL} Match : tout ${esc(m.t.toLowerCase())}</button>`:''}`;
+  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const g=b.dataset.g,it=m.games.find(x=>x[0]===g);setTop(it[1],true,()=>menu(k));if(g==='payer')payer();else startMatch(k,[g],it[1])});
+  const all=$('#all');if(all)all.onclick=()=>{setTop('Match '+m.t,true,()=>menu(k));startMatch(k,m.games.map(x=>x[0]).filter(x=>x!=='payer'),m.t)};
+}
+function profile(first){
+  setTop('Mon maillot',!first,home);setMod(null);
+  const COLS=['#2563eb','#e63946','#1f8a4c','#111827','#f59e0b','#7c3aed','#0ea5e9','#ffffff'],NUMS=[7,9,10,11,4,23,5,1];
+  let col=P.col,num=P.num;
+  const draw=()=>{app.innerHTML=`<div class="stage">${shirt(col,num,150)}<div class="mid">${first?'Choisis ton maillot':'Ton maillot'}</div></div>
+   <div class="form" style="margin-top:14px"><label for="nm">Prénom (un parent peut l'écrire)</label><input type="text" id="nm" maxlength="16" value="${esc(P.name)}" autocomplete="off">
+   <label>Couleur</label><div class="sw">${COLS.map(c=>`<button data-c="${c}" class="${c===col?'on':''}" style="background:${c};box-shadow:inset 0 0 0 1px #0003" aria-label="Couleur"></button>`).join('')}</div>
+   <label>Numéro</label><div class="nums">${NUMS.map(n=>`<button data-n="${n}" class="${n===num?'on':''}">${n}</button>`).join('')}</div></div>
+   <button class="wide y" id="ok">C'est parti !</button>`;
+   app.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{P.name=$('#nm').value.trim();col=b.dataset.c;draw()});
+   app.querySelectorAll('.nums button').forEach(b=>b.onclick=()=>{P.name=$('#nm').value.trim();num=+b.dataset.n;draw()});
+   $('#ok').onclick=()=>{P.name=$('#nm').value.trim().slice(0,16);P.col=col;P.num=num;save();say('Bienvenue dans l\'équipe'+nm()+' ! Numéro '+num+'.');home()}};
+  draw();
+}
+function parent(){
+  setTop('Espace parent',true,home);setMod(null);
+  const rows=Object.keys(GNAME).map(g=>{const s=P.st[g]||{ok:0,tot:0},p=s.tot?Math.round(s.ok/s.tot*100):0;return `<tr><td>${esc(GNAME[g][0])}<br><span style="opacity:.7;font-size:14px">${esc(GNAME[g][1])}</span></td><td class="n">${s.tot?`<span class="pct"><i style="width:${p}%"></i></span>${p} %`:'—'}</td><td class="n">${s.tot}</td></tr>`}).join('');
+  app.innerHTML=`<p style="margin-top:0">Niveau atteint : <b>${P.top+1}</b> · étoiles : <b>${starsTotal()}</b> · série : <b>${streak()} jour${streak()>1?'s':''}</b>.</p>
+  <p>Réussite du premier coup par exercice, sur cet appareil. En dessous de 60 %, refaites l'exercice ensemble ; au-dessus de 85 %, il peut passer à la suite.</p>
+  ${(()=>{const top=Object.keys(P.err).filter(k=>P.err[k]>0).sort((a,b)=>P.err[b]-P.err[a]).slice(0,8);return top.length?`<p><b>Points difficiles en ce moment :</b> ${top.map(k=>esc(P.lab[k]||k)).join(', ')}. Le coach les fait revenir plus souvent jusqu'à ce qu'ils soient réussis.</p>`:'<p><b>Points difficiles :</b> aucun pour l\'instant.</p>'})()}
+  <table><thead><tr><th>Exercice</th><th class="n">Réussite</th><th class="n">Questions</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="form" style="margin-top:16px">
+   <div class="tog"><span>Recharger les vies (récompense)</span><button id="lf">5 vies</button></div>
+   <div class="tog"><span>Offrir un joker</span><button id="jk">+1</button></div>
+   <div class="tog"><span>Effets sonores (sifflet, public)</span><button id="sfx">${P.sfx?'Oui':'Non'}</button></div>
+   <div class="tog"><span>Voix plus lente</span><button id="slow">${P.slow?'Oui':'Non'}</button></div>
+  </div>
+  <button class="wide sbtn" id="reset" style="color:var(--red)">Remettre les progrès à zéro</button>`;
+  $('#lf').onclick=()=>{P.lives=MAXL;P.lifeT=0;save();SFX.win();parent()};
+  $('#jk').onclick=()=>{P.jok++;save();SFX.tap();parent()};
+  $('#sfx').onclick=()=>{P.sfx=!P.sfx;save();parent()};
+  $('#slow').onclick=()=>{P.slow=!P.slow;save();say('Voici la vitesse de la voix.');parent()};
+  $('#reset').onclick=()=>{const d=dialog('<b>Tout remettre à zéro ?</b><p>Les buts, étoiles, niveaux et statistiques seront effacés. Le maillot est gardé.</p><div class="duo"><button class="wide sbtn" id="no">Annuler</button><button class="wide y" id="yes">Effacer</button></div>');
+    d.querySelector('#no').onclick=()=>d.remove();d.querySelector('#yes').onclick=()=>{Object.assign(P,{lire:0,parler:0,monnaie:0,heure:0,or:0,argent:0,bronze:0,days:[],td:'',tn:0,st:{},lv:{},top:0,lives:MAXL,lifeT:0,jok:3,err:{},lab:{},hist:{}});save();d.remove();parent()}};
+}
+try{speechSynthesis.getVoices()}catch(e){}
+home();
+}
+
+</script>
+</body>
+</html>
