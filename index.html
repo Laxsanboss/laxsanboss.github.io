@@ -439,8 +439,7 @@ function loginScreen(){
   <div class="form" style="margin-top:14px"><label for="cd">Code joueur</label><input type="text" id="cd" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(CODE)}" style="text-transform:uppercase;letter-spacing:.25em;font-weight:800;text-align:center">
   <label>Code secret</label><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div>
   <div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="key" data-k="${k}" aria-label="${k==='⌫'?'Effacer':k}">${k}</button>`).join('')}</div></div>
-  <div class="msg ${bad?'bad':'good'}" id="msg">${esc(msg||'')}</div>
-  <button class="wide sbtn" id="off">Jouer sans compte (sur ce téléphone seulement)</button>`;
+  <div class="msg ${bad?'bad':'good'}" id="msg">${esc(msg||'')}</div>`;
    const cd=$('#cd');cd.oninput=()=>{CODE=cd.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)};
    app.querySelectorAll('.key').forEach(b=>b.onclick=async()=>{if(busy)return;CODE=cd.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);const k=b.dataset.k;SFX.tap();
      if(k==='⌫'){pin=pin.slice(0,-1);return draw()}if(pin.length>=4)return;pin+=k;
@@ -448,12 +447,11 @@ function loginScreen(){
      if(CODE.length!==6){pin='';say('Écris d\'abord ton code joueur de 6 lettres.');return draw('Écris d\'abord ton code joueur (6 caractères).',true)}
      busy=true;draw('Connexion…');
      try{const ok=await doLogin(CODE,pin);busy=false;if(ok){SFX.win();say('Bienvenue'+nm()+' ! Tes progrès sont enregistrés.');home()}else{pin='';SFX.miss();say('Code incorrect. Réessaie.');draw('Code joueur ou code secret incorrect.',true)}}
-     catch(e){busy=false;pin='';const lock=/locked/.test(e.message);say(lock?'Trop d\'essais. Réessaie dans 15 minutes.':'Pas de connexion internet.');draw(lock?'Trop d\'essais : réessaie dans 15 minutes.':'Pas de connexion internet. Réessaie plus tard.',true)}});
-   $('#off').onclick=()=>{P.offline=1;save();home()}};
+     catch(e){busy=false;pin='';const lock=/locked/.test(e.message);say(lock?'Trop d\'essais. Réessaie dans 15 minutes.':'Pas de connexion internet.');draw(lock?'Trop d\'essais : réessaie dans 15 minutes.':'Pas de connexion internet. Réessaie plus tard.',true)}});};
   draw();say('Écris ton code joueur, puis ton code secret.');
 }
 function home(){
-  if(ONLINE&&!ACC&&!P.offline)return loginScreen();
+  if(ONLINE&&!ACC)return loginScreen();
   setTop('Mon entraînement',false);setMod(null);regen();
   if(!P.name&&!P.seen){P.seen=1;save();return profile(true)}
   const n=todayN(),s=streak();
