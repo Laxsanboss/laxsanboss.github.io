@@ -127,6 +127,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 .dlg .mid{margin:6px 0}.dlg p{margin:8px 0}
 @media (prefers-reduced-motion:reduce){.node.cur{animation:none}}
 .coach{background:var(--soft);border-radius:18px;padding:14px;margin-top:12px;border-left:8px solid var(--yellow)}.coach p{margin:6px 0 0}
+.pin{display:flex;gap:16px;justify-content:center;margin:4px 0}.pin i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}.pin i.on{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:340px;margin:0 auto}.key{min-height:62px;border-radius:18px;background:var(--soft);font-size:26px;font-weight:800}
 </style>
 </head>
 <body>
@@ -136,6 +138,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
   <span class="pts" id="pts"></span>
 </div></header>
 <main id="app"></main>
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -157,11 +160,12 @@ const shirt=(col,num,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" 
 
 /* ---------- réglages et progrès (gardés sur cet appareil) ---------- */
 const MAXL=5,REGEN=20*60*1000;
-let P={lire:0,parler:0,monnaie:0,heure:0,or:0,argent:0,bronze:0,name:'',col:'#2563eb',num:10,sfx:true,slow:false,days:[],td:'',tn:0,st:{},lives:MAXL,lifeT:0,jok:3,lv:{},top:0,gift:'',err:{},lab:{},hist:{}};
+const DEF=()=>({lire:0,parler:0,monnaie:0,heure:0,or:0,argent:0,bronze:0,name:'',col:'#2563eb',num:10,sfx:true,slow:false,days:[],td:'',tn:0,st:{},lives:MAXL,lifeT:0,jok:3,lv:{},top:0,gift:'',err:{},lab:{},hist:{}});
+let P=DEF();
 try{const s=localStorage.getItem('entrainement-v2')||localStorage.getItem('entrainement-v1');if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}
 const goals=()=>P.lire+P.parler+P.monnaie+P.heure;
 const starsTotal=()=>Object.values(P.lv).reduce((a,b)=>a+b,0);
-function save(){try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}showPts()}
+function save(){P._upd=Date.now();try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}showPts();schedulePush()}
 function regen(){if(P.lives>=MAXL){P.lives=MAXL;P.lifeT=0;return}if(!P.lifeT)P.lifeT=Date.now();const k=Math.floor((Date.now()-P.lifeT)/REGEN);if(k>0){P.lives=Math.min(MAXL,P.lives+k);P.lifeT=P.lives>=MAXL?0:P.lifeT+k*REGEN}}
 function loseLife(){regen();if(P.lives>=MAXL)P.lifeT=Date.now();P.lives=Math.max(0,P.lives-1)}
 const nextLife=()=>{if(P.lives>=MAXL)return'';const ms=Math.max(0,REGEN-(Date.now()-P.lifeT)),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return m+':'+String(s).padStart(2,'0')};
@@ -172,6 +176,33 @@ const lvl=m=>1+Math.floor(P[m]/15);
 const nm=()=>P.name?' '+P.name:'';
 function streak(){const set=new Set(P.days);let n=0,d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 const todayN=()=>P.td===today()?P.tn:0;
+
+/* ---------- compte en ligne (Supabase) : sauvegarde, temps de jeu, historique ---------- */
+const CFG=window.APP_CONFIG||{},ONLINE=!!(CFG.url&&CFG.key&&!/XXXX|COLLE_ICI/.test(CFG.url+CFG.key));
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem('entrainement-acc')||'null')}catch(e){}
+function rpc(fn,args,keep){return fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keep,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},CFG.key.startsWith('eyJ')?{Authorization:'Bearer '+CFG.key}:{}),body:JSON.stringify(args)}).then(async r=>{const t=await r.text();if(!r.ok)throw new Error(t||String(r.status));return t?JSON.parse(t):null})}
+function dropAccount(){ACC=null;try{localStorage.removeItem('entrainement-acc')}catch(e){}}
+let pushT=null,dirty=false;
+function push(keep){if(!ONLINE||!ACC||!dirty)return;dirty=false;rpc('save_progress',{p_id:ACC.id,p_token:ACC.token,p_progress:P},keep).then(v=>{if(v===null)dropAccount()}).catch(()=>{dirty=true})}
+function schedulePush(){if(!ONLINE||!ACC)return;dirty=true;clearTimeout(pushT);pushT=setTimeout(push,2500)}
+const uuid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+let SID=uuid(),hidAt=0;
+function beatNow(keep){if(!ONLINE||!ACC)return;rpc('heartbeat',{p_id:ACC.id,p_token:ACC.token,p_session:SID},keep).catch(()=>{})}
+setInterval(()=>{if(document.visibilityState==='visible')beatNow()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();beatNow(true);push(true)}else{if(hidAt&&Date.now()-hidAt>10*60000)SID=uuid();beatNow();flushQ()}});
+let Q=[];try{Q=JSON.parse(localStorage.getItem('entrainement-q')||'[]')}catch(e){}
+function saveQ(){try{localStorage.setItem('entrainement-q',JSON.stringify(Q.slice(-50)))}catch(e){}}
+function logMatch(kind,title,goals,need,passed,missed){if(!ONLINE||!ACC)return;Q.push({p_kind:kind,p_title:title,p_goals:goals,p_need:need,p_passed:passed,p_missed:(missed||[]).slice(0,10)});saveQ();flushQ()}
+let flushing=false;
+async function flushQ(){if(!ONLINE||!ACC||flushing||!Q.length)return;flushing=true;try{while(Q.length){await rpc('log_match',Object.assign({p_id:ACC.id,p_token:ACC.token},Q[0]));Q.shift();saveQ()}}catch(e){}flushing=false}
+async function doLogin(code,pin){
+  const rows=await rpc('player_login',{p_code:code,p_pin:pin});if(!rows||!rows.length)return false;
+  const r=rows[0];ACC={id:r.out_id,token:r.out_token,name:r.out_name};try{localStorage.setItem('entrainement-acc',JSON.stringify(ACC))}catch(e){}
+  const sp=r.out_progress||{},srvT=r.out_updated?Date.parse(r.out_updated):0;
+  if(Object.keys(sp).length&&(!P._upd||srvT>P._upd))P=Object.assign(DEF(),sp);
+  if(!P.name)P.name=r.out_name;P.seen=1;P.offline=0;save();SID=uuid();beatNow();flushQ();return true}
+if(ONLINE&&ACC){beatNow();flushQ();rpc('load_progress',{p_id:ACC.id,p_token:ACC.token}).then(rows=>{if(!rows||!rows.length){dropAccount();return}const r=rows[0],sp=r.out_progress||{},t=r.out_updated?Date.parse(r.out_updated):0;if(Object.keys(sp).length&&t>(P._upd||0)+2000){P=Object.assign(DEF(),sp);try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}showPts();if($('#title').textContent==='Mon entraînement')home()}}).catch(()=>{})}
+
 function countMatch(){const d=today();if(P.td!==d){P.td=d;P.tn=0}P.tn++;if(!P.days.includes(d))P.days.push(d);P.days=P.days.slice(-60)}
 
 /* ---------- voix et effets sonores ---------- */
@@ -332,6 +363,7 @@ const coachLine=()=>M.missed.length?`<p><b>Le coach :</b> on reverra ${esc(M.mis
 const coachSay=()=>M.missed.length?' Le coach dit : on reverra '+M.missed.slice(0,3).join(', ')+'.':'';
 function endMatch(){REV=false;
   const g=M.res.filter(x=>x===1).length,t=g===10?'or':g>=8?'argent':g>=6?'bronze':'';
+  logMatch(M.rev?'revision':'libre',M.title||'Entraînement',g,6,g>=6,M.missed);
   if(t)P[t]++;countMatch();save();
   const col={or:'#f5b800',argent:'#b8c0cc',bronze:'#c27a3a'}[t]||'#9aa5a0';
   const txt=g===10?'Match parfait ! Trophée en or !':t==='argent'?'Très beau match ! Trophée en argent.':t==='bronze'?'Bon match ! Trophée en bronze.':'Continue à t\'entraîner, tu progresses !';
@@ -343,7 +375,7 @@ function endMatch(){REV=false;
 }
 function endLevel(){REV=false;
   const L=M.level,g=M.res.filter(x=>x===1).length,stars=g>=10?3:g>=9?2:g>=L.need?1:0,ok=stars>0;
-  countMatch();let bonus='';
+  countMatch();let bonus='';logMatch('niveau','Niveau '+(L.i+1),g,L.need,ok,M.missed);
   if(ok){const prev=P.lv[L.i]||0;P.lv[L.i]=Math.max(prev,stars);if(stars===3&&prev<3){P.jok++;bonus='<p><b>3 étoiles : +1 joker !</b></p>'}if(L.i+1>P.top)P.top=L.i+1}else loseLife();
   save();M.ended=true;setTop('Niveau '+(L.i+1),true,carte);
   const st=`<div class="starsbig">${[1,2,3].map(n=>STAR(n<=stars,64)).join('')}</div>`;
@@ -400,7 +432,28 @@ function coachCard(){
   else if(best){txt=`Tout va bien ! Ton point fort : <b>${esc(GNAME[best[0]][0])}</b>. Continue les niveaux.`}
   else txt='Joue quelques matchs : je vais repérer ce qui est facile ou difficile pour toi.';
   return `<div class="coach"><b>Le conseil du coach</b><p>${txt}</p>${btn}${n?`<button class="wide y" id="rv">Revoir mes erreurs (${n})</button>`:''}</div>`}
+let CODE='';
+function loginScreen(){
+  setTop('Connexion',false);setMod(null);let pin='',busy=false;
+  const draw=(msg,bad)=>{app.innerHTML=`<div class="stage">${shirt(P.col,P.num,100)}<div class="mid">Connexion joueur</div><p style="margin:0">Écris ton code joueur, puis ton code secret.</p></div>
+  <div class="form" style="margin-top:14px"><label for="cd">Code joueur</label><input type="text" id="cd" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(CODE)}" style="text-transform:uppercase;letter-spacing:.25em;font-weight:800;text-align:center">
+  <label>Code secret</label><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="key" data-k="${k}" aria-label="${k==='⌫'?'Effacer':k}">${k}</button>`).join('')}</div></div>
+  <div class="msg ${bad?'bad':'good'}" id="msg">${esc(msg||'')}</div>
+  <button class="wide sbtn" id="off">Jouer sans compte (sur ce téléphone seulement)</button>`;
+   const cd=$('#cd');cd.oninput=()=>{CODE=cd.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)};
+   app.querySelectorAll('.key').forEach(b=>b.onclick=async()=>{if(busy)return;CODE=cd.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);const k=b.dataset.k;SFX.tap();
+     if(k==='⌫'){pin=pin.slice(0,-1);return draw()}if(pin.length>=4)return;pin+=k;
+     if(pin.length<4)return draw();
+     if(CODE.length!==6){pin='';say('Écris d\'abord ton code joueur de 6 lettres.');return draw('Écris d\'abord ton code joueur (6 caractères).',true)}
+     busy=true;draw('Connexion…');
+     try{const ok=await doLogin(CODE,pin);busy=false;if(ok){SFX.win();say('Bienvenue'+nm()+' ! Tes progrès sont enregistrés.');home()}else{pin='';SFX.miss();say('Code incorrect. Réessaie.');draw('Code joueur ou code secret incorrect.',true)}}
+     catch(e){busy=false;pin='';const lock=/locked/.test(e.message);say(lock?'Trop d\'essais. Réessaie dans 15 minutes.':'Pas de connexion internet.');draw(lock?'Trop d\'essais : réessaie dans 15 minutes.':'Pas de connexion internet. Réessaie plus tard.',true)}});
+   $('#off').onclick=()=>{P.offline=1;save();home()}};
+  draw();say('Écris ton code joueur, puis ton code secret.');
+}
 function home(){
+  if(ONLINE&&!ACC&&!P.offline)return loginScreen();
   setTop('Mon entraînement',false);setMod(null);regen();
   if(!P.name&&!P.seen){P.seen=1;save();return profile(true)}
   const n=todayN(),s=streak();
@@ -475,12 +528,14 @@ function parent(){
   ${(()=>{const top=Object.keys(P.err).filter(k=>P.err[k]>0).sort((a,b)=>P.err[b]-P.err[a]).slice(0,8);return top.length?`<p><b>Points difficiles en ce moment :</b> ${top.map(k=>esc(P.lab[k]||k)).join(', ')}. Le coach les fait revenir plus souvent jusqu'à ce qu'ils soient réussis.</p>`:'<p><b>Points difficiles :</b> aucun pour l\'instant.</p>'})()}
   <table><thead><tr><th>Exercice</th><th class="n">Réussite</th><th class="n">Questions</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="form" style="margin-top:16px">
+   ${ONLINE?`<div class="tog"><span>${ACC?'Compte en ligne : <b>'+esc(ACC.name)+'</b>':'Pas connecté au compte en ligne'}</span><button id="acc">${ACC?'Déconnecter':'Connecter'}</button></div>`:''}
    <div class="tog"><span>Recharger les vies (récompense)</span><button id="lf">5 vies</button></div>
    <div class="tog"><span>Offrir un joker</span><button id="jk">+1</button></div>
    <div class="tog"><span>Effets sonores (sifflet, public)</span><button id="sfx">${P.sfx?'Oui':'Non'}</button></div>
    <div class="tog"><span>Voix plus lente</span><button id="slow">${P.slow?'Oui':'Non'}</button></div>
   </div>
   <button class="wide sbtn" id="reset" style="color:var(--red)">Remettre les progrès à zéro</button>`;
+  const ab=$('#acc');if(ab)ab.onclick=()=>{if(ACC){push(true);beatNow(true);dropAccount();P.offline=0;try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}loginScreen()}else{P.offline=0;save();loginScreen()}};
   $('#lf').onclick=()=>{P.lives=MAXL;P.lifeT=0;save();SFX.win();parent()};
   $('#jk').onclick=()=>{P.jok++;save();SFX.tap();parent()};
   $('#sfx').onclick=()=>{P.sfx=!P.sfx;save();parent()};

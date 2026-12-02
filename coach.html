@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un carnet de coach sobre et clair, pour suivre ses joueurs d'un coup d'œil
+   IDEA: la feuille de match du coach : les chiffres clés en haut, puis le détail
+   PICTURE: le temps de jeu des 14 derniers jours en barres, le niveau et les lacunes en évidence
+   COLOUR and TYPE: vert pelouse, jaune pour les étoiles, rouge pour les lacunes ; Lexend
+   LAYOUT: une colonne de 860px max, cartes empilées sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f7,#0d1712);--card:light-dark(#ffffff,#15241c);--ink:light-dark(#10201a,#eaf5ee);--mute:light-dark(#5b6b63,#9fb2a8);--line:light-dark(#dfe7e2,#2a4034);--g:#1f8a4c;--y:#ffd23f;--r:#e63946}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+header{background:repeating-linear-gradient(90deg,#1f8a4c 0 56px,#1a7a43 56px 112px);color:#fff;padding:16px max(5vw,16px)}
+header .row{max-width:860px;margin:auto;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:clamp(22px,5vw,30px);line-height:1.05;flex:1}
+.hb{background:rgba(0,0,0,.22);color:#fff;border-radius:12px;padding:8px 14px;font-weight:600;min-height:44px}
+main{max-width:860px;margin:auto;padding:18px max(4vw,14px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 8px;font-size:20px}
+.form{display:grid;gap:10px}label{font-weight:600}
+input[type=text],input[type=email],input[type=password]{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.btn{min-height:48px;border-radius:12px;background:var(--g);color:#fff;font-weight:800;padding:0 18px}
+.btn.y{background:var(--y);color:#1a1405}.btn.s{background:var(--bg);color:var(--ink);border:2px solid var(--line)}.btn.r{background:var(--r)}
+.msg{min-height:24px;font-weight:600}.msg.bad{color:var(--r)}.msg.good{color:var(--g)}
+.players{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:14px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;width:100%}
+.pl b{font-size:20px;display:block}.pl .sub{color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.kpi{background:var(--bg);border-radius:14px;padding:10px}.kpi div{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1.1;white-space:nowrap}.kpi span{color:var(--mute);font-size:13px}
+.pl .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.pl .kpi div{font-size:20px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:170px;margin-top:10px}
+.bars .b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bars .b i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--g);min-height:2px}
+.bars .b.today i{background:var(--y)}
+.bars .b em{font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}
+.bars .b small{font-size:11px;font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pct{display:inline-block;width:64px;height:8px;background:var(--line);border-radius:6px;vertical-align:middle;margin-right:6px;overflow:hidden}.pct i{display:block;height:100%}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{background:color-mix(in srgb,var(--r) 14%,var(--card));border:1px solid color-mix(in srgb,var(--r) 40%,transparent);border-radius:999px;padding:4px 12px;font-size:15px}
+.tag b{color:var(--r)}
+.code{font-size:34px;font-weight:800;letter-spacing:.2em;background:var(--bg);border-radius:14px;padding:8px 16px;display:inline-block;font-variant-numeric:tabular-nums}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ok{color:var(--g);font-weight:800}.ko{color:var(--r);font-weight:800}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:9}.dlg>div{background:var(--card);border-radius:18px;padding:18px;max-width:420px;width:100%}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.hide-s{display:none}}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<header><div class="row"><button class="hb" id="back" hidden>Retour</button><h1 id="title">Espace coach</h1><button class="hb" id="out" hidden>Déconnexion</button></div></header>
+<main id="app"><p>Chargement…</p></main>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.APP_CONFIG||{};
+const GN={son:'Les sons',syl:'Les syllabes',mot:'Les mots',ecrire:'Construis le mot',phrase:'Les phrases',conj:'Hier, aujourd\'hui, demain',piece:'Pièces et billets',commande:'Au snack (additions)',assez:'J\'ai assez ?',payer:'Payer à la caisse',heure:'L\'heure du match'};
+const GM={son:'Lire',syl:'Lire',mot:'Lire',ecrire:'Lire',phrase:'Lire',conj:'Parler',piece:'Argent',commande:'Argent',assez:'Argent',payer:'Argent',heure:'Heure'};
+const fmtDur=s=>{s=Math.round(s/60);if(s<60)return s+' min';return Math.floor(s/60)+' h '+String(s%60).padStart(2,'0')};
+const ago=t=>{if(!t)return'jamais';const m=Math.round((Date.now()-Date.parse(t))/60000);if(m<2)return'en ligne maintenant';if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';const d=Math.round(h/24);return'il y a '+d+' jour'+(d>1?'s':'')};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+function dialog(html){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div>${html}</div>`;document.body.appendChild(d);return d}
+
+if(!CFG.url||!CFG.key||/XXXX|COLLE_ICI/.test(CFG.url+CFG.key)||!window.supabase){
+  app.innerHTML=`<div class="card"><h2>Configuration manquante</h2><p>Remplis le fichier <b>config.js</b> avec l'adresse et la clé « anon public » de ton projet Supabase, puis recharge la page.</p></div>`;
+} else {
+const sb=window.supabase.createClient(CFG.url,CFG.key);
+let PLAYERS=[];
+
+async function boot(){const {data}=await sb.auth.getSession();data.session?list():login()}
+sb.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')login()});
+$('#out').onclick=async()=>{await sb.auth.signOut();login()};
+
+function top(t,back){$('#title').textContent=t;$('#back').hidden=!back;$('#back').onclick=list;$('#out').hidden=false;window.scrollTo(0,0)}
+
+function login(){
+  $('#title').textContent='Espace coach';$('#back').hidden=true;$('#out').hidden=true;
+  app.innerHTML=`<div class="card"><h2>Connexion</h2><form class="form" id="f"><label for="em">E-mail</label><input type="email" id="em" autocomplete="username" required><label for="pw">Mot de passe</label><input type="password" id="pw" autocomplete="current-password" required><button class="btn" type="submit">Se connecter</button><div class="msg" id="msg"></div></form></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg');m.className='msg';m.textContent='Connexion…';
+    const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+    if(error){m.className='msg bad';m.textContent='E-mail ou mot de passe incorrect.'}else list()};
+}
+
+async function list(){
+  top('Mes joueurs',false);app.innerHTML='<p>Chargement…</p>';
+  const {data,error}=await sb.from('players').select('id,name,code,last_seen,progress,updated_at,created_at').order('created_at');
+  if(error){app.innerHTML=`<div class="card"><p class="ko">Erreur : ${esc(error.message)}</p></div>`;return}
+  PLAYERS=data||[];
+  const since=new Date(Date.now()-7*864e5).toISOString();
+  const {data:ss}=PLAYERS.length?await sb.from('play_sessions').select('player_id,started_at,ended_at').gte('started_at',since):{data:[]};
+  const wk={};(ss||[]).forEach(s=>{wk[s.player_id]=(wk[s.player_id]||0)+Math.max(0,(Date.parse(s.ended_at)-Date.parse(s.started_at))/1000)});
+  app.innerHTML=`${PLAYERS.length?'':'<div class="card"><p>Aucun joueur pour l\'instant. Crée le premier ci-dessous.</p></div>'}
+  <div class="players">${PLAYERS.map(p=>{const P=p.progress||{};return `<button class="pl" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="sub">Code ${esc(p.code)} · ${esc(ago(p.last_seen))}</span>
+   <div class="kpis"><div class="kpi"><div>${(+P.top||0)+1}</div><span>niveau</span></div><div class="kpi"><div>${sum(P.lv)}</div><span>étoiles</span></div><div class="kpi"><div>${fmtDur(wk[p.id]||0)}</div><span>sur 7 jours</span></div></div></button>`}).join('')}</div>
+  <div class="card"><h2>Ajouter un joueur</h2><form class="form" id="np"><label for="nm">Prénom ou pseudo</label><input type="text" id="nm" maxlength="30" required autocomplete="off"><label for="pn">Code secret à 4 chiffres (pour se connecter)</label><input type="text" id="pn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"><button class="btn y" type="submit">Créer le joueur</button><div class="msg" id="msg"></div></form></div>`;
+  app.querySelectorAll('.pl').forEach(b=>b.onclick=()=>detail(b.dataset.id));
+  $('#np').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),name=$('#nm').value.trim(),pin=$('#pn').value.trim();
+    if(!/^\d{4}$/.test(pin)){m.className='msg bad';m.textContent='Le code secret doit faire 4 chiffres.';return}
+    const {data,error}=await sb.rpc('create_player',{p_name:name,p_pin:pin});
+    if(error){m.className='msg bad';m.textContent='Erreur : '+error.message;return}
+    const r=data&&data[0];
+    const d=dialog(`<h2 style="margin-top:0">${esc(name)} est créé</h2><p>Sur son téléphone, dans l'appli, il tape :</p><p>Code joueur<br><span class="code">${esc(r.out_code)}</span></p><p>Code secret<br><span class="code">${esc(pin)}</span></p><p style="color:var(--mute);font-size:14px">Note-les : le code secret ne sera plus affiché ensuite.</p><button class="btn" id="ok" style="width:100%">C'est noté</button>`);
+    d.querySelector('#ok').onclick=()=>{d.remove();list()}};
+}
+
+async function detail(id){
+  const p=PLAYERS.find(x=>x.id===id);if(!p)return list();
+  top(p.name,true);app.innerHTML='<p>Chargement…</p>';
+  const since=new Date();since.setHours(0,0,0,0);since.setDate(since.getDate()-13);
+  const [{data:ss},{data:ml}]=await Promise.all([
+    sb.from('play_sessions').select('started_at,ended_at').eq('player_id',id).gte('started_at',since.toISOString()),
+    sb.from('match_log').select('at,kind,title,goals,need,passed,missed').eq('player_id',id).order('at',{ascending:false}).limit(30)]);
+  const P=p.progress||{},days=[];
+  for(let i=0;i<14;i++){const d=new Date(since);d.setDate(since.getDate()+i);days.push({k:dk(d),d,s:0})}
+  (ss||[]).forEach(s=>{const k=dk(new Date(s.started_at)),x=days.find(d=>d.k===k);if(x)x.s+=Math.max(0,(Date.parse(s.ended_at)-Date.parse(s.started_at))/1000)});
+  const max=Math.max(600,...days.map(d=>d.s)),wk=days.slice(7).reduce((a,d)=>a+d.s,0),active=days.filter(d=>d.s>0).length;
+  const st=P.st||{},hist=P.hist||{};
+  const rows=Object.keys(GN).map(g=>{const s=st[g]||{ok:0,tot:0},h=hist[g]||[],rec=h.length?Math.round(h.filter(Boolean).length/h.length*100):null,all=s.tot?Math.round(s.ok/s.tot*100):null;
+    const col=v=>v===null?'':v>=85?'#1f8a4c':v>=60?'#f59e0b':'#e63946';
+    return s.tot?`<tr><td>${esc(GN[g])}<br><span style="color:var(--mute);font-size:13px">${esc(GM[g])}</span></td><td class="n">${rec===null?'—':`<span class="pct"><i style="width:${rec}%;background:${col(rec)}"></i></span>${rec} %`}</td><td class="n hide-s">${all} %</td><td class="n">${s.tot}</td></tr>`:''}).join('');
+  const errs=Object.keys(P.err||{}).filter(k=>P.err[k]>0).sort((a,b)=>P.err[b]-P.err[a]);
+  const td=dk(new Date());
+  app.innerHTML=`<div class="card"><div class="row2" style="justify-content:space-between"><div><b style="font-size:22px">${esc(p.name)}</b><br><span style="color:var(--mute)">Code ${esc(p.code)} · ${esc(ago(p.last_seen))}</span></div></div>
+   <div class="kpis"><div class="kpi"><div>${(+P.top||0)+1}</div><span>niveau atteint</span></div><div class="kpi"><div>${sum(P.lv)}</div><span>étoiles</span></div><div class="kpi"><div>${fmtDur(wk)}</div><span>de jeu sur 7 jours</span></div><div class="kpi"><div>${active}/14</div><span>jours joués</span></div></div></div>
+  <div class="card"><h2>Temps de jeu, 14 derniers jours</h2><div class="bars">${days.map(d=>`<div class="b${d.k===td?' today':''}"><small>${d.s>=60?Math.round(d.s/60):''}</small><i style="height:${d.s/max*100}%"></i><em>${d.d.toLocaleDateString('fr-FR',{weekday:'narrow'})}${d.d.getDate()}</em></div>`).join('')}</div><p style="color:var(--mute);font-size:13px;margin-bottom:0">En minutes, approximatif à la minute près (temps où l'appli est ouverte à l'écran).</p></div>
+  <div class="card"><h2>Lacunes du moment</h2>${errs.length?`<div class="tags">${errs.slice(0,20).map(k=>`<span class="tag">${esc((P.lab||{})[k]||k)} <b>×${P.err[k]}</b></span>`).join('')}</div><p style="color:var(--mute);font-size:13px;margin-bottom:0">×N = nombre de ratés pas encore rattrapés. Le coach de l'appli les fait revenir jusqu'à ce qu'ils soient réussis.</p>`:'<p>Aucune lacune en cours.</p>'}</div>
+  <div class="card"><h2>Réussite par exercice</h2>${rows?`<table><thead><tr><th>Exercice</th><th class="n">Récent</th><th class="n hide-s">Total</th><th class="n">Questions</th></tr></thead><tbody>${rows}</tbody></table><p style="color:var(--mute);font-size:13px;margin-bottom:0">« Récent » = ses 12 dernières questions. Vert au-dessus de 85 %, rouge en dessous de 60 %.</p>`:'<p>Pas encore de données.</p>'}</div>
+  <div class="card"><h2>Derniers matchs</h2>${(ml||[]).length?`<table><thead><tr><th>Quand</th><th>Match</th><th class="n">Buts</th><th class="hide-s">À revoir</th></tr></thead><tbody>${ml.map(m=>`<tr><td>${new Date(m.at).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(m.title||m.kind)}</td><td class="n"><span class="${m.passed?'ok':'ko'}">${m.goals}/10</span></td><td class="hide-s">${esc((m.missed||[]).join(', '))}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun match joué en ligne pour l\'instant.</p>'}</div>
+  <div class="card"><h2>Réglages du joueur</h2><div class="row2"><button class="btn s" id="pin">Changer son code secret</button><button class="btn r" id="del">Supprimer ce joueur</button></div></div>`;
+  $('#pin').onclick=()=>{const d=dialog(`<h2 style="margin-top:0">Nouveau code secret</h2><form class="form" id="f"><input type="text" id="np" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4 chiffres"><p style="color:var(--mute);font-size:14px;margin:0">Il devra se reconnecter sur son téléphone avec ce nouveau code.</p><div class="row2"><button class="btn s" type="button" id="c">Annuler</button><button class="btn" type="submit">Enregistrer</button></div><div class="msg" id="m"></div></form>`);
+    d.querySelector('#c').onclick=()=>d.remove();
+    d.querySelector('#f').onsubmit=async e=>{e.preventDefault();const v=d.querySelector('#np').value.trim();if(!/^\d{4}$/.test(v))return;const {error}=await sb.rpc('reset_pin',{p_player:id,p_pin:v});const m=d.querySelector('#m');if(error){m.className='msg bad';m.textContent=error.message}else{m.className='msg good';m.textContent='Code changé.';setTimeout(()=>d.remove(),900)}}};
+  $('#del').onclick=()=>{const d=dialog(`<h2 style="margin-top:0">Supprimer ${esc(p.name)} ?</h2><p>Ses progrès, son temps de jeu et son historique seront définitivement effacés.</p><div class="row2"><button class="btn s" id="c">Annuler</button><button class="btn r" id="y">Supprimer</button></div>`);
+    d.querySelector('#c').onclick=()=>d.remove();d.querySelector('#y').onclick=async()=>{await sb.from('players').delete().eq('id',id);d.remove();list()}};
+}
+boot();
+}
+}
+</script>
+</body>
+</html>
