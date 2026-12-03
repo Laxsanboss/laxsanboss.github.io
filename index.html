@@ -214,14 +214,14 @@ if(ONLINE&&ACC){beatNow();flushQ();rpc('load_progress',{p_id:ACC.id,p_token:ACC.
 function countMatch(){const d=today();if(P.td!==d){P.td=d;P.tn=0}P.tn++;if(!P.days.includes(d))P.days.push(d);P.days=P.days.slice(-60)}
 
 /* ---------- voix et effets sonores ---------- */
-let started=false,warned=false,AC=null;
-function soundHelp(){if(warned)return;warned=true;const d=document.createElement('div');d.className='help';d.innerHTML='<b>Pas de son ?</b><ol><li>Monte le volume et enlève le mode silencieux (iPhone : petit bouton sur le côté).</li><li>Ouvre le lien dans <b>Safari</b> ou <b>Chrome</b> plutôt que dans une autre appli.</li><li>Android : Paramètres &gt; Synthèse vocale, choisis Google et la langue française.</li></ol><button class="act" id="hx">Fermer</button>';document.body.appendChild(d);d.querySelector('#hx').onclick=()=>d.remove()}
+let started=false,warned=false,AC=null,tapped=false;document.addEventListener('pointerdown',()=>{tapped=true},{capture:true,once:true});
+function soundHelp(){if(warned||!tapped)return;warned=true;const d=document.createElement('div');d.className='help';d.innerHTML='<b>Pas de son ?</b><ol><li>Monte le volume et enlève le mode silencieux (iPhone : petit bouton sur le côté).</li><li>Ouvre le lien dans <b>Safari</b> ou <b>Chrome</b> plutôt que dans une autre appli.</li><li>Android : Paramètres &gt; Synthèse vocale, choisis Google et la langue française.</li></ol><button class="act" id="hx">Fermer</button>';document.body.appendChild(d);d.querySelector('#hx').onclick=()=>d.remove()}
 function say(t){try{const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){soundHelp();return}
   if(s.speaking||s.pending)s.cancel();try{s.resume()}catch(e){}
   const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=P.slow?.7:.88;
   const v=s.getVoices().find(v=>(v.lang||'').toLowerCase().startsWith('fr'));if(v)u.voice=v;
   u.onstart=()=>{started=true};s.speak(u);
-  if(!started)setTimeout(()=>{if(!started)soundHelp()},2500)}catch(e){soundHelp()}}
+  if(!started&&tapped)setTimeout(()=>{if(!started)soundHelp()},2500)}catch(e){soundHelp()}}
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,g){const a=ac();if(!a)return;const o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0,a.currentTime+t0);v.gain.linearRampToValueAtTime(g||.12,a.currentTime+t0+.02);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(v).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
 function cheer(){const a=ac();if(!a)return;const n=a.sampleRate*1.2,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1100;f.Q.value=.6;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.09,a.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2);s.connect(f).connect(g).connect(a.destination);s.start()}
