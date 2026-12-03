@@ -189,6 +189,7 @@ const todayN=()=>P.td===today()?P.tn:0;
 const CFG=window.APP_CONFIG||{},ONLINE=!!(CFG.url&&CFG.key&&!/XXXX|COLLE_ICI/.test(CFG.url+CFG.key));
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('entrainement-acc')||'null')}catch(e){}
 function rpc(fn,args,keep){return fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keep,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},CFG.key.startsWith('eyJ')?{Authorization:'Bearer '+CFG.key}:{}),body:JSON.stringify(args)}).then(async r=>{const t=await r.text();if(!r.ok)throw new Error(t||String(r.status));return t?JSON.parse(t):null})}
+function logout(){if(ACC){dirty=true;push(true);beatNow(true)}dropAccount();P=DEF();P.seen=1;CODE='';try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}loginScreen()}
 function dropAccount(){ACC=null;try{localStorage.removeItem('entrainement-acc')}catch(e){}}
 let pushT=null,dirty=false;
 function push(keep){if(!ONLINE||!ACC||!dirty)return;dirty=false;rpc('save_progress',{p_id:ACC.id,p_token:ACC.token,p_progress:P},keep).then(v=>{if(v===null)dropAccount()}).catch(()=>{dirty=true})}
@@ -207,8 +208,9 @@ async function doLogin(code,pin){
   const rows=await rpc('player_login',{p_code:code,p_pin:pin});if(!rows||!rows.length)return false;
   const r=rows[0];ACC={id:r.out_id,token:r.out_token,name:r.out_name};try{localStorage.setItem('entrainement-acc',JSON.stringify(ACC))}catch(e){}
   const sp=r.out_progress||{},srvT=r.out_updated?Date.parse(r.out_updated):0;
-  if(Object.keys(sp).length&&(!P._upd||srvT>P._upd))P=Object.assign(DEF(),sp);
-  if(!P.name)P.name=r.out_name;P.seen=1;P.offline=0;save();SID=uuid();beatNow();flushQ();return true}
+  if(P._acc&&P._acc!==r.out_id)P=Object.keys(sp).length?Object.assign(DEF(),sp):DEF();
+  else if(Object.keys(sp).length&&(!P._upd||srvT>P._upd))P=Object.assign(DEF(),sp);
+  P._acc=r.out_id;if(!P.name)P.name=r.out_name;P.seen=1;P.offline=0;save();SID=uuid();beatNow();flushQ();return true}
 if(ONLINE&&ACC){beatNow();flushQ();rpc('load_progress',{p_id:ACC.id,p_token:ACC.token}).then(rows=>{if(!rows||!rows.length){dropAccount();return}const r=rows[0],sp=r.out_progress||{},t=r.out_updated?Date.parse(r.out_updated):0;if(Object.keys(sp).length&&t>(P._upd||0)+2000){P=Object.assign(DEF(),sp);try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}showPts();if($('#title').textContent==='LaxsanBoss')home()}}).catch(()=>{})}
 
 function countMatch(){const d=today();if(P.td!==d){P.td=d;P.tn=0}P.tn++;if(!P.days.includes(d))P.days.push(d);P.days=P.days.slice(-60)}
@@ -402,25 +404,43 @@ function endLevel(){REV=false;
 }
 
 /* ---------- payer le prix exact (entraînement libre) ---------- */
-function payer(){
+function payer(st){
   setMod('monnaie');
-  const L=lvl('monnaie'),a=rnd(SNACK.concat(SHOP.filter(x=>x[1]<=20))),price=a[1]*100+(L>1&&Math.random()<.5?50:0);
-  const bag=[],COINS=[10,20,50,100,200,500,1000,2000],total=()=>bag.reduce((x,y)=>x+y,0);
-  app.innerHTML=`<div class="stage">${pic(a[2])}<div class="mid">${esc(a[0])} : ${euros(price)}</div><button class="listen" id="rep">${SPK} Écouter</button>
+  if(!st||!st.r)st={r:0,g:0,miss:[],lv:P.payLv||1};
+  const R=st.r+1,N=10,lv=R<=4?Math.max(1,st.lv-1):st.lv;
+  const ITEMS=SNACK.concat(SHOP),cap=[5,10,20,35,99][Math.min(lv,5)-1],pool=ITEMS.filter(x=>x[1]<=cap&&(lv<2||x[1]>1));
+  const pl=(pool.length?pool:SNACK).filter(x=>x[0]!==st.last),a=rnd(pl.length?pl:SNACK);st.last=a[0];const cents=lv>=4?rnd([0,20,50,70]):lv===3&&Math.random()<.5?50:0,price=a[1]*100+cents;
+  const bag=[],COINS=[10,20,50,100,200,500,1000,2000],total=()=>bag.reduce((x,y)=>x+y,0);let first=true;
+  app.innerHTML=`<div class="day"><span>Niveau ${st.lv} · Client ${R} / ${N}</span><div class="balls">${Array.from({length:N},(_,k)=>`<i class="${k<st.r?'on':''}" style="width:16px;height:16px"></i>`).join('')}</div></div>
+    <div class="stage">${pic(a[2])}<div class="mid">${esc(a[0])} : ${euros(price)}</div><button class="listen" id="rep">${SPK} Écouter</button>
     <div class="tray" id="tray"></div><div>Tu as mis : <b id="tot">0 €</b></div></div>
     <div class="coins">${COINS.map(c=>`<button data-c="${c}" aria-label="Ajouter ${dire(c)}">${piece(c,c>=500?.78:1.25)}</button>`).join('')}</div>
     <div class="acts"><button class="act" id="undo">Enlever</button><button class="act" id="clr">Vider</button><button class="act main" id="ok">Payer</button></div>
     <div class="msg" id="msg"></div>`;
   const draw=()=>{$('#tray').innerHTML=bag.map(c=>piece(c,c>=500?.55:.9)).join('');$('#tot').textContent=euros(total())};
-  const sp=a[0]+' coûte '+dire(price)+'. Paie le prix exact.';say(sp);
+  const sp=(R===1?'Client numéro 1. ':'')+a[0]+' coûte '+dire(price)+'. Paie le prix exact.';say(sp);
   $('#rep').onclick=()=>say(sp);
   app.querySelectorAll('.coins button').forEach(b=>b.onclick=()=>{bag.push(+b.dataset.c);draw();SFX.tap();say(dire(total()))});
   $('#undo').onclick=()=>{bag.pop();draw()};$('#clr').onclick=()=>{bag.length=0;draw()};
-  $('#ok').onclick=()=>{const m=$('#msg'),t=total(),s=P.st.payer||(P.st.payer={ok:0,tot:0});s.tot++;
-    if(t===price){s.ok++;m.className='msg good';m.textContent='But ! Le compte est bon.';SFX.goal();goalAnim();say(m.textContent);P.monnaie++;save();setTimeout(payer,1900)}
-    else{save();SFX.miss();m.className='msg bad';
+  $('#ok').onclick=()=>{const m=$('#msg'),t=total(),s=P.st.payer||(P.st.payer={ok:0,tot:0});
+    if(t===price){if(first){s.ok++;st.g++}s.tot++;m.className='msg good';m.textContent=first?'But ! Le compte est bon.':'Bravo, c\'est payé !';SFX.goal();goalAnim();say(m.textContent);P.monnaie++;save();
+      $('#ok').disabled=true;st.r++;setTimeout(()=>st.r>=N?payEnd(st):payer(st),1900)}
+    else{if(first){first=false;st.miss.push(a[0]+' '+euros(price))}save();SFX.miss();m.className='msg bad';
       if(t<price){m.textContent='Pas assez : il manque '+euros(price-t);say('Pas assez. Il manque '+dire(price-t))}
       else{m.textContent='Trop : enlève '+euros(t-price);say('Trop. Tu as mis '+dire(t-price)+' de trop')}}};
+}
+function payEnd(st){
+  const g=st.g,t=g===10?'or':g>=8?'argent':g>=6?'bronze':'',up=g>=8&&st.lv<5;
+  logMatch('monnaie','Payer à la caisse (niv. '+st.lv+')',g,6,g>=6,st.miss);
+  if(t)P[t]++;if(up)P.payLv=st.lv+1;countMatch();save();
+  const col={or:'#f5b800',argent:'#b8c0cc',bronze:'#c27a3a'}[t]||'#9aa5a0';
+  const txt=g===10?'Caissier parfait ! Trophée en or !':t==='argent'?'Très bien payé ! Trophée en argent.':t==='bronze'?'Bien joué ! Trophée en bronze.':'Continue, tu progresses !';
+  const nx=up?'Niveau '+(st.lv+1)+' débloqué : les prix sont plus difficiles !':st.lv>=5&&g>=8?'Tu as fini le dernier niveau de la caisse !':'Fais 8 bons paiements du premier coup pour passer au niveau suivant.';
+  app.innerHTML=`<div class="stage"><div class="pop">${CUP(col,120)}</div><div class="big">${g}<span style="font-size:.4em"> / 10</span></div><div class="mid">${txt}</div><p>${nx}</p></div>
+  <button class="wide y" id="again">${up?'Niveau suivant':'Rejouer'}</button><button class="wide sbtn" id="out">Retour</button>`;
+  if(t){SFX.win();confetti()}
+  say('Fin de la caisse. Tu as payé '+g+' fois sur 10 du premier coup. '+txt+' '+nx);
+  $('#again').onclick=()=>payer();$('#out').onclick=()=>menu('monnaie');
 }
 
 /* ---------- écrans ---------- */
@@ -473,11 +493,12 @@ function home(){
   <div class="sec">Entraînement libre (sans perdre de vies)</div>
   <div class="cards">${Object.keys(MODS).map(k=>{const m=MODS[k],p=(P[k]%15)/15*100;return `<button class="card" data-k="${k}" style="--c:${m.c}"><span class="ic" style="background:${m.bg}" aria-hidden="true">${m.ic}</span><div style="flex:1"><b>${m.t}</b><span>${m.sub} · niveau ${lvl(k)}</span><div class="bar"><i style="width:${p}%"></i></div></div></button>`}).join('')}</div>
   <div class="duo"><button class="wide sbtn" id="test">${SPK} Tester le son</button><button class="wide sbtn" id="parent">Espace parent</button></div>
+  ${ACC?`<button class="wide sbtn" id="sw">👤 Pas ${esc(ACC.name)} ? Changer de joueur</button>`:''}
   <p class="hint">Touche ton maillot pour le changer. Une vie revient toutes les 20 minutes. L'entraînement libre ne coûte jamais de vie.</p>`;
   app.querySelectorAll('.card').forEach(b=>b.onclick=()=>menu(b.dataset.k));
   $('#me').onclick=()=>profile(false);$('#go').onclick=carte;
   $('#test').onclick=()=>{SFX.goal();say('Salut'+(nm()||' champion')+' ! Le son marche. On commence ?')};
-  $('#parent').onclick=parent;
+  $('#parent').onclick=parent;const sw=$('#sw');if(sw)sw.onclick=askSwitch;
   const cw=$('#cw');if(cw)cw.onclick=()=>{const g=cw.dataset.g;setTop(GNAME[g][0],true,home);say('Entraînement ciblé. On y va !');startMatch(MODOF[g],[g],GNAME[g][0])};
   const rv=$('#rv');if(rv)rv.onclick=()=>{const k=revKeys();if(!k.length)return;setTop('Revoir mes erreurs',true,home);say('On revoit tes erreurs. Tu vas voir, ça rentre !');startMatch(MODOF[k[0]],k,'Révision',null,true)};
   if(P.gift!==today()){P.gift=today();P.jok++;save();const d=dialog(`<div class="mid">Cadeau du jour</div><p>${JOKER} <b>+1 joker</b> pour t'aider dans les niveaux. Reviens demain pour un autre cadeau !</p><button class="play" id="gk">Merci !</button>`);d.querySelector('#gk').onclick=()=>{d.remove();say('Cadeau du jour : un joker en plus ! Bon match'+nm()+' !');home()}}
@@ -526,6 +547,7 @@ function profile(first){
    $('#ok').onclick=()=>{P.name=$('#nm').value.trim().slice(0,16);P.col=col;P.num=num;save();say('Bienvenue dans l\'équipe'+nm()+' ! Numéro '+num+'.');home()}};
   draw();
 }
+function askSwitch(){const d=dialog(`<div class="mid">Changer de joueur ?</div><p>La partie de <b>${esc(ACC?ACC.name:'')}</b> est enregistrée. Pour revenir, il faudra retaper son code joueur et son code secret.</p><button class="play" id="sy">Oui, changer</button><button class="wide sbtn" id="sn">Annuler</button>`);d.querySelector('#sy').onclick=()=>{d.remove();logout()};d.querySelector('#sn').onclick=()=>d.remove()}
 function parent(){
   setTop('Espace parent',true,home);setMod(null);
   const rows=Object.keys(GNAME).map(g=>{const s=P.st[g]||{ok:0,tot:0},p=s.tot?Math.round(s.ok/s.tot*100):0;return `<tr><td>${esc(GNAME[g][0])}<br><span style="opacity:.7;font-size:14px">${esc(GNAME[g][1])}</span></td><td class="n">${s.tot?`<span class="pct"><i style="width:${p}%"></i></span>${p} %`:'—'}</td><td class="n">${s.tot}</td></tr>`}).join('');
@@ -534,14 +556,14 @@ function parent(){
   ${(()=>{const top=Object.keys(P.err).filter(k=>P.err[k]>0).sort((a,b)=>P.err[b]-P.err[a]).slice(0,8);return top.length?`<p><b>Points difficiles en ce moment :</b> ${top.map(k=>esc(P.lab[k]||k)).join(', ')}. Le coach les fait revenir plus souvent jusqu'à ce qu'ils soient réussis.</p>`:'<p><b>Points difficiles :</b> aucun pour l\'instant.</p>'})()}
   <table><thead><tr><th>Exercice</th><th class="n">Réussite</th><th class="n">Questions</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="form" style="margin-top:16px">
-   ${ONLINE?`<div class="tog"><span>${ACC?'Compte en ligne : <b>'+esc(ACC.name)+'</b>':'Pas connecté au compte en ligne'}</span><button id="acc">${ACC?'Déconnecter':'Connecter'}</button></div>`:''}
+   ${ONLINE?`<div class="tog"><span>${ACC?'Compte en ligne : <b>'+esc(ACC.name)+'</b>':'Pas connecté au compte en ligne'}</span><button id="acc">${ACC?'Changer de joueur':'Connecter'}</button></div>`:''}
    <div class="tog"><span>Recharger les vies (récompense)</span><button id="lf">5 vies</button></div>
    <div class="tog"><span>Offrir un joker</span><button id="jk">+1</button></div>
    <div class="tog"><span>Effets sonores (sifflet, public)</span><button id="sfx">${P.sfx?'Oui':'Non'}</button></div>
    <div class="tog"><span>Voix plus lente</span><button id="slow">${P.slow?'Oui':'Non'}</button></div>
   </div>
   <button class="wide sbtn" id="reset" style="color:var(--red)">Remettre les progrès à zéro</button>`;
-  const ab=$('#acc');if(ab)ab.onclick=()=>{if(ACC){push(true);beatNow(true);dropAccount();P.offline=0;try{localStorage.setItem('entrainement-v2',JSON.stringify(P))}catch(e){}loginScreen()}else{P.offline=0;save();loginScreen()}};
+  const ab=$('#acc');if(ab)ab.onclick=()=>{if(ACC)return askSwitch();P.offline=0;save();loginScreen()};
   $('#lf').onclick=()=>{P.lives=MAXL;P.lifeT=0;save();SFX.win();parent()};
   $('#jk').onclick=()=>{P.jok++;save();SFX.tap();parent()};
   $('#sfx').onclick=()=>{P.sfx=!P.sfx;save();parent()};
